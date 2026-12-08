@@ -878,14 +878,14 @@
   id: 'tpl_trig3_cosine', isTemplate: true, isUserTemplate: false, subject: '数学Ⅰ', title: '三角比③', subtitle: '', nameText: DEFAULT_NAME_TEXT,
   paper: 'A3_L', cols: 2, showDivider: true, safeGuide: true, fontFamily: 'mincho', fontSize: 10.5, lineHeight: 1.45, marginPreset: 'normal',
   blocks: [
-   { id: 't3_l1', col: 'left', type: 'heading', title: '5 余弦定理', body: '直角三角形においては、3辺の長さの間に三平方の定理が成り立つ。\n一般の三角形において、3辺の長さの間に成り立つ関係を調べよう。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '', answerSketch: '', spaceMm: 2, calcFrame: false },
-   { id: 't3_l2', col: 'left', type: 'explain', title: 'A 余弦定理の証明（鋭角の場合）', body: '下の図[1], [2]のように、△ABCの頂点Cから辺ABまたはその延長に垂線CDを下ろす。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'cosine_proof_figs', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: 'CD = b sin A, AD = b cos A より BD = |c - b cos A|。\n△BCD に三平方の定理を適用すると a^2 = b^2 + c^2 - 2bc cos A。', answerSketch: '', spaceMm: 50, calcFrame: false },
-   { id: 't3_l3', col: 'left', type: 'box', title: '余弦定理', body: 'a^2 = [[b^2 + c^2 - 2bc cos A]]\nb^2 = [[c^2 + a^2 - 2ca cos B]]\nc^2 = [[a^2 + b^2 - 2ab cos C]]', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'double', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_abc', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '', answerSketch: '', spaceMm: 2, calcFrame: false },
-   { id: 't3_r1', col: 'right', type: 'example', title: '例題6', body: '△ABCにおいて、b = √3, c = 2, A = 150° のとき、a を求めよ。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_obtuse_150', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: 'a^2 = 3 + 4 - 2√3 × 2 × (-分数(√3, 2)) = 13 より a = √13', answerSketch: '', spaceMm: 24, calcFrame: false },
-   { id: 't3_r2', col: 'right', type: 'exercise', title: '練習23', body: '', sub1: 'a = 3, c = 2√2, B = 45° のとき b', sub2: 'a = 3, b = 5, C = 120° のとき c', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '(1) b = √5　(2) c = 7', answerSketch: '', spaceMm: 22, calcFrame: false },
-   { id: 't3_r3', col: 'right', type: 'box', title: '余弦定理の変形', body: 'cos A = [[分数(b^2+c^2-a^2, 2bc)]]　cos B = [[分数(c^2+a^2-b^2, 2ca)]]　cos C = [[分数(a^2+b^2-c^2, 2ab)]]', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'double', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '', answerSketch: '', spaceMm: 2, calcFrame: false },
-   { id: 't3_r4', col: 'right', type: 'example', title: '例題7', body: '△ABCにおいて、a = 3, b = 2, c = √7 のとき、C を求めよ。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_abc', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: 'cos C = 分数(9 + 4 - 7, 12) = 分数(1, 2) より C = 60°', answerSketch: '', spaceMm: 24, calcFrame: false },
-   { id: 't3_r5', col: 'right', type: 'exercise', title: '練習25', body: '', sub1: 'a = √7, b = 1, c = 2√3 のとき A', sub2: 'a = 1, b = √5, c = √2 のとき B', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '(1) A = 30°　(2) B = 135°', answerSketch: '', spaceMm: 20, calcFrame: false }
+   { id: 't3_l1', col: 'left', type: 'heading', title: '5 余弦定理', body: '直角三角形においては、3辺の長さの間に三平方の定理が成り立つ。\n一般の三角形において、3辺の長さの間に成り立つ関係を調べよう。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '', answerSketch: '', spaceMm: 4, calcFrame: false },
+   { id: 't3_l2', col: 'left', type: 'explain', title: 'A 余弦定理の証明（鋭角の場合）', body: '下の図[1], [2]のように、△ABCの頂点Cから辺ABまたはその延長に垂線CDを下ろす。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'cosine_proof_figs', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: 'CD = b sin A, AD = b cos A より BD = |c - b cos A|。\n直角三角形BCDに三平方の定理を適用して、a^2 = b^2 + c^2 - 2bc cos A を導く。', answerSketch: '', spaceMm: 40, calcFrame: false },
+   { id: 't3_l3', col: 'left', type: 'box', title: '余弦定理', body: 'a^2 = [[b^2 + c^2 - 2bc cos A]]\nb^2 = [[c^2 + a^2 - 2ca cos B]]\nc^2 = [[a^2 + b^2 - 2ab cos C]]', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'double', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_abc', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '生徒が自力で公式を書き込めるよう空欄（[[...]]）として設定', answerSketch: '', spaceMm: 18, calcFrame: false },
+   { id: 't3_l4', col: 'left', type: 'box', title: '余弦定理の変形', body: 'cos A = [[分数(b^2 + c^2 - a^2, 2bc)]]\ncos B = [[分数(c^2 + a^2 - b^2, 2ca)]]\ncos C = [[分数(a^2 + b^2 - c^2, 2ab)]]', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'double', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '角の大きさを求めるときに用いる変形公式', answerSketch: '', spaceMm: 8, calcFrame: false },
+   { id: 't3_r1', col: 'right', type: 'example', title: '例題6', body: '△ABCにおいて、b = √3, c = 2, A = 150° のとき、a を求めよ。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_obtuse_150', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '余弦定理より\na^2 = (√3)^2 + 2^2 - 2・√3・2・cos 150°\n   = 3 + 4 - 4√3・(-分数(√3, 2)) = 7 + 6 = 13\na > 0 より a = √13', answerSketch: '', spaceMm: 28, calcFrame: false },
+   { id: 't3_r2', col: 'right', type: 'exercise', title: '練習23', body: '', sub1: 'a = 3, c = 2√2, B = 45° のとき b', sub2: 'a = 3, b = 5, C = 120° のとき c', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '(1) b^2 = 9 + 8 - 2・3・2√2・cos 45° = 17 - 12 = 5 より b = √5\n(2) c^2 = 9 + 25 - 2・3・5・cos 120° = 34 - 30・(-分数(1, 2)) = 49 より c = 7', answerSketch: '', spaceMm: 30, calcFrame: false },
+   { id: 't3_r3', col: 'right', type: 'example', title: '例題7', body: '△ABCにおいて、a = 3, b = 2, c = √7 のとき、C を求めよ。', sub1: '', sub2: '', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'triangle_abc', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '余弦定理の変形より\ncos C = 分数(3^2 + 2^2 - (√7)^2, 2・3・2) = 分数(9 + 4 - 7, 12) = 分数(6, 12) = 分数(1, 2)\n0° < C < 180° より C = 60°', answerSketch: '', spaceMm: 28, calcFrame: false },
+   { id: 't3_r4', col: 'right', type: 'exercise', title: '練習25', body: '', sub1: 'a = √7, b = 1, c = 2√3 のとき A', sub2: 'a = 1, b = √5, c = √2 のとき B', subLayout: 'horizontal', boxStyle: 'none', tableText: '', ruleStyle: 'hr_solid', ruleRows: 4, ruleHeight: 26, fig: 'none', figSize: 100, figAlign: 'right', figCaption: '', sketchUrl: '', imageUrl: '', answerNote: '(1) cos A = 分数(1 + 12 - 7, 4√3) = 分数(6, 4√3) = 分数(√3, 2) より A = 30°\n(2) cos B = 分数(1 + 2 - 5, 2・1・√2) = -分数(2, 2√2) = -分数(1, √2) より B = 135°', answerSketch: '', spaceMm: 28, calcFrame: false }
   ]
  },
  {
@@ -928,7 +928,7 @@
  const foldState = { basic: false, blockList: true, blockEditor: true, blockAdd: false };
  const sk = { drawing: false, inited: false, tool: 'pen', color: '#000000', startPt: null, snapshot: null, history: [], ctx: null };
  const aeSk = { drawing: false, inited: false, dirty: false, cleared: false, tool: 'pen', color: '#dc2626', history: [], ctx: null };
- let confirmAction = null, pendingJsonImport = null, toastTimer = null;
+ let confirmAction = null, toastTimer = null;
 
  function showToast(msg) {
   const el = $('toast');
@@ -936,20 +936,15 @@
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
  }
- function openConfirm(msg, onOk, okLabel, cancelLabel) {
+ function openConfirm(msg, onOk, okLabel) {
   if ($('confirmMsg')) $('confirmMsg').textContent = msg;
   if ($('confirmOk')) $('confirmOk').textContent = okLabel || 'OK';
-  if ($('confirmCancel')) $('confirmCancel').textContent = cancelLabel || 'キャンセル';
   confirmAction = onOk;
   $('confirmModal')?.classList.remove('hidden');
  }
- function closeConfirm() {
-  confirmAction = null;
-  if ($('confirmCancel')) $('confirmCancel').textContent = 'キャンセル';
-  $('confirmModal')?.classList.add('hidden');
- }
+ function closeConfirm() { confirmAction = null; $('confirmModal')?.classList.add('hidden'); }
 
  function mapLegacyFig(fig) {
   const map = { tri_abc_acute: 'triangle_abc', tri_abc_obtuse: 'triangle_obtuse_150', triangle_obtuse: 'triangle_obtuse_150', right_tri: 'right_triangle', circle_radius: 'circle_center', circle_inscribed: 'circle_inscribed_angle', coord_parabola: 'parabola', coord_line: 'coord_plane' };
@@ -973,18 +968,17 @@
   d.updatedAt = d.updatedAt ? Number(d.updatedAt) : Date.now();
   if (!Array.isArray(d.blocks) || !d.blocks.length) d.blocks = clone(BLANK_DOC.blocks);
   d.blocks = d.blocks.map((b, i) => {
-   const item = (b && typeof b === 'object') ? b : {};
-   const mm = Number.isFinite(Number(item.spaceMm)) ? Math.max(0, Number(item.spaceMm)) : (Number.isFinite(Number(item.space)) ? Math.round(Number(item.space) / 3) : 12);
+   const mm = Number.isFinite(Number(b.spaceMm)) ? Math.max(0, Number(b.spaceMm)) : (Number.isFinite(Number(b.space)) ? Math.round(Number(b.space) / 3) : 12);
    return {
-    id: item.id || ('blk_' + Date.now() + '_' + i), col: item.col === 'right' ? 'right' : 'left',
-    type: TYPE_LABELS[item.type] ? item.type : 'example', title: item.title != null ? String(item.title) : '',
-    body: item.body != null ? String(item.body) : '', sub1: item.sub1 != null ? String(item.sub1) : '', sub2: item.sub2 != null ? String(item.sub2) : '',
-    subLayout: item.subLayout === 'vertical' ? 'vertical' : 'horizontal', boxStyle: item.boxStyle || 'none',
-    tableText: item.tableText != null ? String(item.tableText) : '', ruleStyle: item.ruleStyle || 'hr_solid',
-    ruleRows: Number(item.ruleRows) || 4, ruleHeight: Number(item.ruleHeight) || 26, fig: mapLegacyFig(item.fig),
-    figSize: Number(item.figSize) || 100, figAlign: item.figAlign || 'right', figCaption: item.figCaption != null ? String(item.figCaption) : '',
-    sketchUrl: item.sketchUrl || '', imageUrl: item.imageUrl || '', answerNote: item.answerNote != null ? String(item.answerNote) : '',
-    answerSketch: item.answerSketch || '', spaceMm: mm, calcFrame: Boolean(item.calcFrame)
+    id: b.id || ('blk_' + Date.now() + '_' + i), col: b.col === 'right' ? 'right' : 'left',
+    type: TYPE_LABELS[b.type] ? b.type : 'example', title: b.title != null ? String(b.title) : '',
+    body: b.body != null ? String(b.body) : '', sub1: b.sub1 != null ? String(b.sub1) : '', sub2: b.sub2 != null ? String(b.sub2) : '',
+    subLayout: b.subLayout === 'vertical' ? 'vertical' : 'horizontal', boxStyle: b.boxStyle || 'none',
+    tableText: b.tableText != null ? String(b.tableText) : '', ruleStyle: b.ruleStyle || 'hr_solid',
+    ruleRows: Number(b.ruleRows) || 4, ruleHeight: Number(b.ruleHeight) || 26, fig: mapLegacyFig(b.fig),
+    figSize: Number(b.figSize) || 100, figAlign: b.figAlign || 'right', figCaption: b.figCaption != null ? String(b.figCaption) : '',
+    sketchUrl: b.sketchUrl || '', imageUrl: b.imageUrl || '', answerNote: b.answerNote != null ? String(b.answerNote) : '',
+    answerSketch: b.answerSketch || '', spaceMm: mm, calcFrame: Boolean(b.calcFrame)
    };
   });
   return d;
@@ -1507,7 +1501,7 @@
   ta.dispatchEvent(new Event('input', { bubbles: true }));
  }
 
- /* ===== Library & Batch / Single Print ===== */
+ /* ===== Library & Batch / Single Print (Feature 5) ===== */
  function updateLibBatchBar() {
   const validIds = new Set(st.lib.map(d => d.id));
   st.libSelectedIds = st.libSelectedIds.filter(id => validIds.has(id));
@@ -1533,7 +1527,7 @@
   mount.innerHTML = list.map((doc, idx) => {
    const spec = PAPERS[doc.paper] || PAPERS.A3_L, mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
    const pageLabel = isDuplex ? (idx === 0 ? '【表面】' : '【裏面】') : '';
-   return '<div class="batch-print-page">'
+   return '<div class="batch-print-page" style="page-break-after:always;break-after:page;">'
     + (pageLabel ? '<div class="no-print" style="position:absolute;top:6px;left:10px;font-size:11px;font-weight:bold;color:#2563eb;">' + pageLabel + '</div>' : '')
     + '<div class="paper-sheet font-' + (doc.fontFamily || 'mincho') + '" style="width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(doc.fontSize) || 10.5) + 'pt;line-height:' + (Number(doc.lineHeight) || 1.45) + ';">'
     + buildPaperInnerHtml(doc, mode || 'student', false)
@@ -1841,14 +1835,13 @@
   const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
   const parsed = JSON.parse(rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim());
-  const blockObj = Array.isArray(parsed) ? parsed[0] : (parsed && Array.isArray(parsed.blocks) ? parsed.blocks[0] : parsed);
-  const normalized = normalizeDoc({ blocks: [blockObj] }).blocks[0];
+  const normalized = normalizeDoc({ blocks: [parsed] }).blocks[0];
   const firstImg = atts.find(a => a.kind === 'image' && a.dataUrl);
   if (firstImg && !normalized.imageUrl) normalized.imageUrl = firstImg.dataUrl;
   return normalized;
  }
 
- /* ===== Gemini Chat Bridge (JSON Paste & File Import - Fixed) ===== */
+ /* ===== Gemini Chat Bridge (JSON Paste & Copy) ===== */
  function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
@@ -1860,133 +1853,56 @@
   try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('コピーに失敗しました'); }
   document.body.removeChild(ta);
  }
-
- function sanitizeJsonString(raw) {
+ function parseChatJsonPayload(raw) {
   let s = String(raw || '').trim();
   if (!s) throw new Error('empty');
-  // コードブロック記号（```json ... ```）の除去
   s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
-  // 最初の { または [ から最後の } または ] までを抽出
-  const firstObj = s.indexOf('{');
-  const firstArr = s.indexOf('[');
+  const firstObj = s.indexOf('{'), firstArr = s.indexOf('[');
   let start = -1;
   if (firstObj >= 0 && firstArr >= 0) start = Math.min(firstObj, firstArr);
   else start = Math.max(firstObj, firstArr);
-  if (start < 0) throw new Error('no_json_bracket');
-  s = s.slice(start);
-
-  const lastObj = s.lastIndexOf('}');
-  const lastArr = s.lastIndexOf(']');
+  if (start > 0) s = s.slice(start);
+  const lastObj = s.lastIndexOf('}'), lastArr = s.lastIndexOf(']');
   const end = Math.max(lastObj, lastArr);
-  if (end < 0) throw new Error('no_json_end');
-  s = s.slice(0, end + 1);
-
-  // チャット出力で混入しがちな末尾カンマ（, ] や , }）を補正
-  s = s.replace(/,\s*([}\]])/g, '$1');
-  return s;
- }
-
- function parseChatJsonPayload(raw) {
-  const cleaned = sanitizeJsonString(raw);
-  const parsed = JSON.parse(cleaned);
-
-  if (Array.isArray(parsed)) {
-   const blocks = normalizeDoc({ blocks: parsed }).blocks;
-   if (!blocks.length) throw new Error('empty_blocks');
-   return { kind: 'blocks', blocks };
-  }
-
+  if (end >= 0) s = s.slice(0, end + 1);
+  const parsed = JSON.parse(s);
+  if (Array.isArray(parsed)) return { kind: 'blocks', blocks: normalizeDoc({ blocks: parsed }).blocks };
   if (parsed && typeof parsed === 'object') {
-   if (Array.isArray(parsed.blocks)) {
-    const doc = normalizeDoc(parsed);
-    return { kind: 'doc', doc };
-   }
-   const hasBlockShape = ['type', 'title', 'body', 'sub1', 'sub2', 'tableText', 'fig', 'answerNote', 'spaceMm']
-    .some(k => Object.prototype.hasOwnProperty.call(parsed, k));
-   if (hasBlockShape) {
-    const blocks = normalizeDoc({ blocks: [parsed] }).blocks;
-    return { kind: 'blocks', blocks };
-   }
+   if (Array.isArray(parsed.blocks)) return { kind: 'doc', doc: normalizeDoc(parsed) };
+   if (parsed.type || parsed.title || parsed.body || parsed.sub1) return { kind: 'blocks', blocks: normalizeDoc({ blocks: [parsed] }).blocks };
   }
-
-  throw new Error('invalid_shape');
+  throw new Error('invalid');
  }
-
- function executeJsonImport(res, mode, fallbackTitle) {
-  if (!res || (res.kind === 'blocks' && (!Array.isArray(res.blocks) || !res.blocks.length))) {
-   showToast('取り込めるブロックが見つかりませんでした');
-   return;
-  }
-
-  const now = Date.now();
-  if (mode === 'new') {
-   const nextDoc = res.kind === 'doc'
-    ? normalizeDoc(res.doc)
-    : normalizeDoc({
-       subject: st.doc?.subject || '数学Ⅰ',
-       title: fallbackTitle || 'チャット作成プリント',
-       paper: st.doc?.paper || 'A3_L',
-       cols: st.doc?.cols || 2,
-       blocks: res.blocks
-      });
-   nextDoc.id = 'my_' + now;
-   nextDoc.updatedAt = now;
-   nextDoc.isTemplate = false;
-   nextDoc.isUserTemplate = false;
-
-   st.lib.unshift(clone(nextDoc));
-   saveLib();
-   st.doc = nextDoc;
-   st.selectedBlockId = st.doc.blocks[0] ? st.doc.blocks[0].id : null;
-   st.nav = 'edit';
-   resetUndoHistory();
-   saveCur();
-   renderAll();
-   closeJsonPasteModal();
-   showToast('Myプリントに追加し、開きました');
-   return;
-  }
-
-  // 現在のプリントに追加
-  if (!st.doc) return;
-  const rawBlocks = res.kind === 'doc' ? res.doc.blocks : res.blocks;
-  const normalizedBlocks = normalizeDoc({ blocks: rawBlocks }).blocks;
-  const addBlocks = normalizedBlocks.map((b, i) => {
-   const cp = clone(b);
-   cp.id = 'blk_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5);
-   return cp;
-  });
-
-  pushUndo();
-  st.doc.blocks = st.doc.blocks.concat(addBlocks);
-  st.doc.updatedAt = now;
-  st.selectedBlockId = addBlocks[0] ? addBlocks[0].id : st.selectedBlockId;
-  foldState.blockEditor = true;
-
-  const idx = st.lib.findIndex(d => d.id === st.doc.id);
-  if (idx >= 0) st.lib[idx] = clone(st.doc);
-  else st.lib.unshift(clone(st.doc));
-
-  saveLib();
-  saveCur();
-  applyFoldState();
-  renderBlockList();
-  renderBlockEditor();
-  renderMainPaper();
-  closeJsonPasteModal();
-  showToast(addBlocks.length + '件のブロックを追加し、Myプリントに保存しました');
- }
-
  function openJsonPasteModal() { if ($('jpTextarea')) $('jpTextarea').value = ''; $('jsonPasteModal')?.classList.remove('hidden'); }
  function closeJsonPasteModal() { $('jsonPasteModal')?.classList.add('hidden'); }
  function applyJsonPaste(mode) {
   try {
-   const text = $('jpTextarea')?.value || '';
-   const res = parseChatJsonPayload(text);
-   executeJsonImport(res, mode, 'チャット作成プリント');
-  } catch (err) {
-   showToast('JSONの形式が正しくありません。チャット出力をそのまま貼り付けてください');
-  }
+   const res = parseChatJsonPayload($('jpTextarea')?.value || '');
+   if (mode === 'new') {
+    const nextDoc = res.kind === 'doc' ? res.doc : normalizeDoc({ subject: st.doc?.subject || '数学Ⅰ', title: 'チャット作成プリント', paper: 'A3_L', blocks: res.blocks });
+    nextDoc.id = 'my_' + Date.now();
+    nextDoc.updatedAt = Date.now();
+    nextDoc.isTemplate = false; nextDoc.isUserTemplate = false;
+    st.lib.unshift(clone(nextDoc));
+    saveLib();
+    st.doc = nextDoc; st.selectedBlockId = st.doc.blocks[0] ? st.doc.blocks[0].id : null; st.nav = 'edit';
+    resetUndoHistory(); saveCur(); renderAll(); closeJsonPasteModal();
+    showToast('Myプリントに追加し、開きました');
+   } else {
+    const addBlocks = (res.kind === 'doc' ? res.doc.blocks : res.blocks).map((b, i) => { const cp = clone(b); cp.id = 'blk_' + Date.now() + '_' + i; return cp; });
+    pushUndo();
+    st.doc.blocks = st.doc.blocks.concat(addBlocks);
+    st.doc.updatedAt = Date.now();
+    st.selectedBlockId = addBlocks[0] ? addBlocks[0].id : st.selectedBlockId;
+    foldState.blockEditor = true;
+    const idx = st.lib.findIndex(d => d.id === st.doc.id);
+    if (idx >= 0) st.lib[idx] = clone(st.doc);
+    else st.lib.unshift(clone(st.doc));
+    saveLib();
+    saveCur(); applyFoldState(); renderBlockList(); renderBlockEditor(); renderMainPaper(); closeJsonPasteModal();
+    showToast(addBlocks.length + '件のブロックを追加し、Myプリントに保存しました');
+   }
+  } catch (err) { showToast('JSONの形式が正しくありません。チャット出力をそのまま貼り付けてください'); }
  }
 
  /* ===== Save / Template / Sketch Helpers ===== */
@@ -2151,10 +2067,6 @@
   $('btnZoomIn')?.addEventListener('click', () => { st.zoomOverride = Math.min(1.6, (st.zoomOverride || 0.7) + 0.1); fitPaperScale(); });
   $('btnZoomFit')?.addEventListener('click', () => { st.zoomOverride = null; fitPaperScale(); });
 
-  // Fig Image Inputs
-  $('figImageInput')?.addEventListener('change', e => { handleFigImageFile(e.target.files); e.target.value = ''; });
-  $('figCameraInput')?.addEventListener('change', e => { handleFigImageFile(e.target.files); e.target.value = ''; });
-
   // AI Settings Modal
   $('aiSettingsCloseX')?.addEventListener('click', closeAiSettingsModal);
   $('btnAiSettingsCancel')?.addEventListener('click', closeAiSettingsModal);
@@ -2213,45 +2125,50 @@
   });
   $('btnClearAi')?.addEventListener('click', () => { st.aiLastBlock = null; $('aiResultWrap')?.classList.add('hidden'); $('aiResultImg')?.classList.add('hidden'); });
 
-  // Chat Bridge Buttons (Fixed)
+  // Chat Bridge Buttons
   $('btnOpenJsonPaste')?.addEventListener('click', openJsonPasteModal);
   $('btnOpenJsonFile')?.addEventListener('click', () => $('directJsonFileInput')?.click());
   $('directJsonFileInput')?.addEventListener('change', e => {
-   const inputEl = e.target;
-   const file = inputEl && inputEl.files && inputEl.files[0];
+   const file = e.target.files && e.target.files[0];
    if (!file) return;
-
    const reader = new FileReader();
    reader.onload = () => {
     try {
      const raw = String(reader.result || '');
      const res = parseChatJsonPayload(raw);
-     const baseTitle = file.name.replace(/\.[^.]+$/, '') || '読込プリント';
-     pendingJsonImport = { res, baseTitle };
-
-     openConfirm(
-      '「' + file.name + '」を読み込みました。\n\n・新規で開く：新しいプリントとしてMyプリントに追加\n・今のプリントに追加：現在のプリント末尾にブロックを追加',
-      () => {
-       const curImport = pendingJsonImport;
-       pendingJsonImport = null;
-       if (curImport) executeJsonImport(curImport.res, 'new', curImport.baseTitle);
-      },
-      '新規で開く',
-      '今のプリントに追加'
-     );
+     openConfirm('「' + file.name + '」を読み込みます。\n新規プリントとしてMyプリントに追加しますか？\n（キャンセルを押すと、現在のプリントにブロックを追加して更新します）', () => {
+      const nextDoc = res.kind === 'doc' ? res.doc : normalizeDoc({ subject: st.doc?.subject || '数学Ⅰ', title: file.name.replace(/\.[^.]+$/, ''), paper: 'A3_L', blocks: res.blocks });
+      nextDoc.id = 'my_' + Date.now();
+      nextDoc.updatedAt = Date.now();
+      nextDoc.isTemplate = false; nextDoc.isUserTemplate = false;
+      st.lib.unshift(clone(nextDoc));
+      saveLib();
+      st.doc = nextDoc; st.selectedBlockId = st.doc.blocks[0] ? st.doc.blocks[0].id : null; st.nav = 'edit';
+      resetUndoHistory(); saveCur(); renderAll();
+      showToast('Myプリントに追加し、開きました');
+     }, '新規プリントで開く');
+     const origCancel = confirmAction;
+     $('confirmCancel').onclick = () => {
+      closeConfirm();
+      const addBlocks = (res.kind === 'doc' ? res.doc.blocks : res.blocks).map((b, i) => { const cp = clone(b); cp.id = 'blk_' + Date.now() + '_' + i; return cp; });
+      pushUndo();
+      st.doc.blocks = st.doc.blocks.concat(addBlocks);
+      st.doc.updatedAt = Date.now();
+      st.selectedBlockId = addBlocks[0] ? addBlocks[0].id : st.selectedBlockId;
+      foldState.blockEditor = true;
+      const idx = st.lib.findIndex(d => d.id === st.doc.id);
+      if (idx >= 0) st.lib[idx] = clone(st.doc);
+      else st.lib.unshift(clone(st.doc));
+      saveLib();
+      saveCur(); applyFoldState(); renderBlockList(); renderBlockEditor(); renderMainPaper();
+      showToast(addBlocks.length + '件のブロックを追加し保存しました');
+     };
     } catch (err) {
-     pendingJsonImport = null;
      showToast('JSONファイルの形式が正しくありません');
-    } finally {
-     inputEl.value = '';
     }
    };
-   reader.onerror = () => {
-    pendingJsonImport = null;
-    inputEl.value = '';
-    showToast('JSONファイルの読み込みに失敗しました');
-   };
-   reader.readAsText(file, 'UTF-8');
+   reader.readAsText(file);
+   e.target.value = '';
   });
   $('btnCopyDocJson')?.addEventListener('click', () => {
    if (!st.doc) return;
@@ -2369,27 +2286,10 @@
    r.readAsText(f); e.target.value = '';
   });
 
-  // Modals (Confirm Modal safely separated from directJsonFileInput)
-  $('confirmCancel')?.addEventListener('click', () => {
-   const curImport = pendingJsonImport;
-   pendingJsonImport = null;
-   closeConfirm();
-   if (curImport) {
-    executeJsonImport(curImport.res, 'append', curImport.baseTitle);
-   }
-  });
-  $('confirmOk')?.addEventListener('click', () => {
-   const fn = confirmAction;
-   pendingJsonImport = null;
-   closeConfirm();
-   if (fn) fn();
-  });
-  $('confirmModal')?.addEventListener('click', e => {
-   if (e.target === $('confirmModal')) {
-    pendingJsonImport = null;
-    closeConfirm();
-   }
-  });
+  // Modals
+  $('confirmCancel')?.addEventListener('click', closeConfirm);
+  $('confirmOk')?.addEventListener('click', () => { const fn = confirmAction; closeConfirm(); if (fn) fn(); });
+  $('confirmModal')?.addEventListener('click', e => { if (e.target === $('confirmModal')) closeConfirm(); });
   $('lpCloseX')?.addEventListener('click', closeLibPreview);
   $('lpCloseBtn')?.addEventListener('click', closeLibPreview);
   $('libPreviewModal')?.addEventListener('click', e => { if (e.target === $('libPreviewModal')) closeLibPreview(); });
