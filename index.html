@@ -183,6 +183,7 @@ textarea.ctrl { min-height: 64px; resize: vertical; line-height: 1.5; }
 .lib-editing-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--blue-soft); border: 1px solid #bfdbfe; border-radius: var(--radius); }
 .lib-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .lib-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.lib-card.is-pinned { border-color: #f59e0b; background: #fffbeb; }
 .lib-card.is-editing { border-color: var(--blue); border-left: 4px solid var(--blue); background: var(--blue-soft); }
 .lib-card.is-checked { border-color: #16a34a; box-shadow: 0 0 0 1.5px #16a34a; background: #f0fdf4; }
 .lib-card-body { cursor: pointer; display: flex; flex-direction: column; gap: 4px; border-radius: 6px; padding: 4px; transition: background 0.15s; }
@@ -223,6 +224,8 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 }
 </style>
 <style id="dynamicPrintPageStyle">@page { size: A3 landscape; margin: 0; }</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -447,9 +450,18 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <button type="button" id="btnLibSelectAll" class="btn btn-soft btn-xs">すべて選択</button>
 <button type="button" id="btnLibClearSel" class="btn btn-soft btn-xs">選択解除</button>
 <span id="libSelectedCount" style="font-size:11.5px;font-weight:800;color:#1e293b;">0件選択中</span>
+<div class="seg" title="出力モード">
+<button type="button" data-libprintmode="student" class="seg-btn active">生徒用</button>
+<button type="button" data-libprintmode="teacher" class="seg-btn">教員用</button>
+</div>
+<div class="seg" title="並び順">
+<button type="button" data-libsort="updated" class="seg-btn active">更新順</button>
+<button type="button" data-libsort="title" class="seg-btn">タイトル順</button>
+</div>
 </div>
 <div class="flex-row">
-<button type="button" id="btnLibDuplexPrint" class="btn btn-primary btn-sm" disabled>📄 表裏両面印刷</button>
+<button type="button" id="btnLibBatchPdf" class="btn btn-primary btn-sm" disabled>📄 選択をPDF化</button>
+<button type="button" id="btnLibDuplexPrint" class="btn btn-soft btn-sm" disabled>表裏両面印刷</button>
 <button type="button" id="btnLibBatchPrint" class="btn btn-green btn-sm" disabled>選択を一括印刷</button>
 </div>
 </div>
@@ -509,7 +521,7 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <div class="flex-between" style="border-top:1px solid var(--border-light);padding-top:10px;">
 <button type="button" id="btnLpvClose" class="btn btn-soft btn-sm">閉じる</button>
 <div class="flex-row">
-<button type="button" id="btnLpvPrint" class="btn btn-green btn-sm">印刷</button>
+<button type="button" id="btnLpvPrint" class="btn btn-green btn-sm">📄 PDF保存</button>
 <button type="button" id="btnLpvOpen" class="btn btn-primary btn-sm">編集で開く</button>
 </div>
 </div>
@@ -636,6 +648,7 @@ blocks: [
 const st = {
 nav: 'edit', mode: 'student', previewH: '44vh', zoomOverride: null,
 libTab: 'my', libSearch: '', libSubject: 'ALL', libSelectedIds: [],
+libPrintMode: 'student', libSort: 'updated',
 lpvDoc: null, lpvIsTpl: false, lpvMode: 'student',
 doc: null, selectedBlockId: null, lib: [], deletedTpls: [],
 aiSettings: clone(DEFAULT_AI_SETTINGS), undo: [], redo: [],
@@ -681,12 +694,13 @@ s.apiKey = s.apiKey != null ? String(s.apiKey).trim() : '';
 return s;
 }
 function normalizeDoc(raw) {
-const d = Object.assign({ id: 'my_' + Date.now(), subject: '数学Ⅰ', title: '新規プリント', subtitle: '', paper: 'A3_L', cols: 2, showDivider: true, safeGuide: true, fontFamily: 'mincho', fontSize: 12, lineHeight: 1.5, marginPreset: 'normal', blocks: [] }, raw || {});
+const d = Object.assign({ id: 'my_' + Date.now(), subject: '数学Ⅰ', title: '新規プリント', subtitle: '', paper: 'A3_L', cols: 2, showDivider: true, safeGuide: true, fontFamily: 'mincho', fontSize: 12, lineHeight: 1.5, marginPreset: 'normal', pinned: false, blocks: [] }, raw || {});
 if (!PAPERS[d.paper]) d.paper = 'A3_L';
 d.cols = Number(d.cols) === 1 ? 1 : 2;
 d.fontSize = Number(d.fontSize) || 12;
 d.lineHeight = Number(d.lineHeight) || 1.5;
 if (!MARGINS[d.marginPreset]) d.marginPreset = 'normal';
+d.pinned = Boolean(d.pinned);
 d.updatedAt = d.updatedAt ? Number(d.updatedAt) : Date.now();
 if (!Array.isArray(d.blocks) || !d.blocks.length) d.blocks = clone(BLANK_DOC.blocks);
 d.blocks = d.blocks.map((b, i) => {
@@ -731,7 +745,12 @@ try {
 if (st.doc) {
 st.doc.updatedAt = Date.now();
 const idx = st.lib.findIndex(d => d.id === st.doc.id);
-if (idx >= 0) { st.lib[idx] = clone(st.doc); saveLib(); }
+if (idx >= 0) {
+// ピン留め状態を維持したまま上書き
+st.doc.pinned = Boolean(st.lib[idx].pinned);
+st.lib[idx] = clone(st.doc);
+saveLib();
+}
 }
 localStorage.setItem(KEY_CUR, JSON.stringify(st.doc));
 } catch (e) {}
@@ -973,7 +992,7 @@ function openLibPreview(doc, isTpl) {
 if (!doc) return;
 st.lpvDoc = normalizeDoc(clone(doc));
 st.lpvIsTpl = Boolean(isTpl);
-st.lpvMode = 'student';
+st.lpvMode = st.libPrintMode || 'student';
 $('libPreviewModal')?.classList.remove('hidden');
 renderLibPreviewModal();
 }
@@ -1160,12 +1179,13 @@ showToast('添付を追加しました');
 if (isImg) r.readAsDataURL(file); else r.readAsText(file);
 });
 }
-/* ===== Library & Batch Print ===== */
+/* ===== Library & Batch Print / PDF ===== */
 function updateLibBatchBar() {
 const validIds = new Set(st.lib.map(d => d.id));
 st.libSelectedIds = st.libSelectedIds.filter(id => validIds.has(id));
 const cnt = st.libSelectedIds.length;
 if ($('libSelectedCount')) $('libSelectedCount').textContent = cnt + '件選択中';
+if ($('btnLibBatchPdf')) $('btnLibBatchPdf').disabled = cnt === 0;
 if ($('btnLibBatchPrint')) $('btnLibBatchPrint').disabled = cnt === 0;
 if ($('btnLibDuplexPrint')) $('btnLibDuplexPrint').disabled = cnt !== 2;
 }
@@ -1185,41 +1205,146 @@ if (ib >= 0) return 1;
 return a.localeCompare(b, 'ja');
 });
 }
+// タイトル順（①→②→③・Ⅰ→Ⅱ→Ⅲ対応）の比較キー生成
+function normalizeSortKey(doc) {
+const raw = ((doc.subject || '') + ' ' + (doc.title || '')).trim();
+const circled = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+return raw
+.replace(/[①-⑳]/g, ch => String(circled.indexOf(ch) + 1))
+.replace(/Ⅰ/g, '1').replace(/Ⅱ/g, '2').replace(/Ⅲ/g, '3');
+}
 function getFilteredMyDocs() {
 const kw = st.libSearch.trim().toLowerCase();
 return st.lib
 .slice()
-.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+.sort((a, b) => {
+const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+if (pinDiff !== 0) return pinDiff;
+if (st.libSort === 'title') {
+return normalizeSortKey(a).localeCompare(normalizeSortKey(b), 'ja', { numeric: true });
+}
+const ta = Number(a.updatedAt || 0), tb = Number(b.updatedAt || 0);
+if (tb !== ta) return tb - ta;
+return normalizeSortKey(a).localeCompare(normalizeSortKey(b), 'ja', { numeric: true });
+})
 .filter(d => {
 if (st.libSubject !== 'ALL' && getDocSubjectLabel(d) !== st.libSubject) return false;
 if (kw && ![d.subject, d.title].join(' ').toLowerCase().includes(kw)) return false;
 return true;
 });
 }
-function printDocsBatch(docs, mode) {
+function printDocsBatch(docs, mode, opts) {
 const mount = $('batchPrintMount'); if (!mount || !docs.length) return;
+const outMode = mode || 'student';
+const isPdf = Boolean(opts && opts.isPdf);
 const firstSpec = PAPERS[docs[0].paper] || PAPERS.A3_L;
 if ($('dynamicPrintPageStyle')) $('dynamicPrintPageStyle').textContent = '@page { size: ' + firstSpec.css + '; margin: 0; }';
 mount.innerHTML = docs.map(doc => {
 const spec = PAPERS[doc.paper] || PAPERS.A3_L, mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
 return '<div class="batch-print-page" style="page-break-after:always;break-after:page;">'
 + '<div class="paper-sheet font-' + (doc.fontFamily || 'mincho') + '" style="--paper-h-mm:' + spec.hMm + 'mm;width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(doc.fontSize) || 12) + 'pt;line-height:' + (Number(doc.lineHeight) || 1.5) + ';">'
-+ buildPaperInnerHtml(doc, mode || 'student', false)
++ buildPaperInnerHtml(doc, outMode, false)
 + '</div></div>';
 }).join('');
-document.body.classList.add('is-batch-printing'); window.print();
-setTimeout(() => {
+// PDF保存時のファイル名を自動設定
+const origTitle = document.title;
+const modeLbl = outMode === 'teacher' ? '教員用' : '生徒用';
+if (docs.length === 1) {
+const d0 = docs[0];
+const baseName = ((d0.subject ? d0.subject + '_' : '') + ((d0.title || '').trim() || '無題')).replace(/[\\/:*?"<>|]/g, '_');
+document.title = baseName + '_' + modeLbl;
+} else {
+document.title = 'プリサポ_選択' + docs.length + '件_' + modeLbl;
+}
+if (isPdf) showToast('印刷画面で「PDFとして保存」を選んでください');
+let cleaned = false;
+const cleanup = () => {
+if (cleaned) return;
+cleaned = true;
 document.body.classList.remove('is-batch-printing');
 mount.innerHTML = '';
+document.title = origTitle;
 if (st.doc && $('dynamicPrintPageStyle')) {
 const curSpec = PAPERS[st.doc.paper] || PAPERS.A3_L;
 $('dynamicPrintPageStyle').textContent = '@page { size: ' + curSpec.css + '; margin: 0; }';
 }
-}, 350);
+};
+window.addEventListener('afterprint', cleanup, { once: true });
+document.body.classList.add('is-batch-printing');
+setTimeout(() => {
+window.print();
+setTimeout(cleanup, 800);
+}, isPdf ? 180 : 40);
+}
+async function downloadDocsAsPdf(docs, mode, triggerBtn) {
+if (!docs || !docs.length) return;
+const outMode = mode || 'student';
+const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+if (typeof window.html2canvas !== 'function' || !jsPDFCtor) {
+printDocsBatch(docs, outMode, { isPdf: true });
+return;
+}
+const origBtnText = triggerBtn ? triggerBtn.textContent : '';
+if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'PDF作成中...'; }
+const stage = document.createElement('div');
+stage.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;pointer-events:none;background:#fff;';
+document.body.appendChild(stage);
+try {
+let pdf = null;
+for (let i = 0; i < docs.length; i++) {
+const doc = docs[i];
+const spec = PAPERS[doc.paper] || PAPERS.A3_L;
+const mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
+showToast('PDFを作成中... (' + (i + 1) + '/' + docs.length + ')');
+stage.innerHTML = '<div class="paper-sheet font-' + (doc.fontFamily || 'mincho') + '" style="width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(doc.fontSize) || 12) + 'pt;line-height:' + (Number(doc.lineHeight) || 1.5) + ';box-shadow:none;">'
++ buildPaperInnerHtml(doc, outMode, false)
++ '</div>';
+const sheetEl = stage.firstElementChild;
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+const canvas = await window.html2canvas(sheetEl, {
+scale: 2,
+backgroundColor: '#ffffff',
+useCORS: true,
+logging: false,
+width: spec.w,
+windowWidth: spec.w
+});
+const orient = spec.wMm >= spec.hMm ? 'l' : 'p';
+if (!pdf) {
+pdf = new jsPDFCtor({ orientation: orient, unit: 'mm', format: [spec.wMm, spec.hMm] });
+} else {
+pdf.addPage([spec.wMm, spec.hMm], orient);
+}
+const imgData = canvas.toDataURL('image/png');
+const ratioH = (canvas.height / canvas.width) * spec.wMm;
+const drawH = Math.min(spec.hMm, ratioH);
+const drawW = ratioH > spec.hMm ? (spec.hMm / ratioH) * spec.wMm : spec.wMm;
+const offsetX = (spec.wMm - drawW) / 2;
+pdf.addImage(imgData, 'PNG', offsetX, 0, drawW, drawH, undefined, 'FAST');
+}
+const modeLbl = outMode === 'teacher' ? '教員用' : '生徒用';
+let fileName = '';
+if (docs.length === 1) {
+const d0 = docs[0];
+fileName = ((d0.subject ? d0.subject + '_' : '') + ((d0.title || '').trim() || '無題')).replace(/[\\/:*?"<>|]/g, '_') + '_' + modeLbl + '.pdf';
+} else {
+fileName = 'プリサポ_選択' + docs.length + '件_' + modeLbl + '.pdf';
+}
+pdf.save(fileName);
+showToast('PDFを保存しました');
+} catch (err) {
+showToast('直接PDF化に失敗したため印刷画面を開きます');
+printDocsBatch(docs, outMode, { isPdf: true });
+} finally {
+if (stage.parentNode) stage.parentNode.removeChild(stage);
+if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origBtnText; }
+}
 }
 function renderLibrary() {
 updateDocNameBars();
 document.querySelectorAll('[data-libtab]').forEach(b => b.classList.toggle('active', b.dataset.libtab === st.libTab));
+document.querySelectorAll('[data-libprintmode]').forEach(b => b.classList.toggle('active', b.dataset.libprintmode === st.libPrintMode));
+document.querySelectorAll('[data-libsort]').forEach(b => b.classList.toggle('active', b.dataset.libsort === st.libSort));
 $('libSearchWrap')?.classList.toggle('hidden', st.libTab === 'tpl');
 $('libSubjectBar')?.classList.toggle('hidden', st.libTab === 'tpl');
 $('libBatchBar')?.classList.toggle('hidden', st.libTab === 'tpl');
@@ -1239,13 +1364,16 @@ if (!items.length) { grid.innerHTML = '<div class="card" style="color:var(--mute
 const buildCardHtml = d => {
 const isTpl = Boolean(d.isTemplate), isEditing = !isTpl && st.doc && d.id === st.doc.id;
 const isChecked = !isTpl && st.libSelectedIds.includes(d.id);
+const isPinned = !isTpl && Boolean(d.pinned);
 const dispTitle = (d.subject ? d.subject + '　' : '') + ((d.title || '').trim() || '（無題）');
 const badge = isTpl ? '<span class="tag blue">テンプレート</span>' : '<span class="tag">' + esc((PAPERS[d.paper] || PAPERS.A3_L).label) + '</span>';
 const chkHtml = isTpl ? '' : '<label class="lib-chk-label"><input type="checkbox" class="lib-chk" data-libchk="' + esc(d.id) + '"' + (isChecked ? ' checked' : '') + '> 選択</label>';
+const pinStyle = isPinned ? 'background:#f59e0b;border-color:#d97706;color:#ffffff;' : '';
+const pinBtn = isTpl ? '' : '<button type="button" data-pindoc="' + esc(d.id) + '" class="btn btn-soft btn-sm" style="' + pinStyle + '" title="' + (isPinned ? '固定を解除' : '今週使うプリントとして上部に固定') + '">' + (isPinned ? '★ 固定中' : '☆ 固定') + '</button>';
 const extraBtns = isTpl
 ? '<button type="button" data-deltpl="' + esc(d.id) + '" class="btn btn-danger btn-sm">削除</button>'
-: '<button type="button" data-printdoc="' + esc(d.id) + '" class="btn btn-green btn-sm">印刷</button><button type="button" data-dupdoc="' + esc(d.id) + '" class="btn btn-soft btn-sm">複製</button><button type="button" data-deldoc="' + esc(d.id) + '" class="btn btn-danger btn-sm">削除</button>';
-return '<div class="lib-card' + (isEditing ? ' is-editing' : '') + (isChecked ? ' is-checked' : '') + '">'
+: pinBtn + '<button type="button" data-printdoc="' + esc(d.id) + '" class="btn btn-green btn-sm">印刷</button><button type="button" data-dupdoc="' + esc(d.id) + '" class="btn btn-soft btn-sm">複製</button><button type="button" data-deldoc="' + esc(d.id) + '" class="btn btn-danger btn-sm">削除</button>';
+return '<div class="lib-card' + (isPinned ? ' is-pinned' : '') + (isEditing ? ' is-editing' : '') + (isChecked ? ' is-checked' : '') + '">'
 + '<div class="flex-between"><div class="flex-row">' + badge + '</div>' + chkHtml + '</div>'
 + '<div class="lib-card-body" data-pvdoc="' + esc(d.id) + '" data-istpl="' + (isTpl ? '1' : '0') + '">'
 + '<div style="font-weight:800;font-size:14.5px;">' + esc(dispTitle) + (isEditing ? ' <span class="doc-badge">編集中</span>' : '') + '</div>'
@@ -1255,12 +1383,21 @@ return '<div class="lib-card' + (isEditing ? ' is-editing' : '') + (isChecked ? 
 + extraBtns + '</div></div>';
 };
 if (st.libTab === 'my' && st.libSubject === 'ALL') {
+// ピン留めプリントがある場合は最上部に「★ 固定中」グループとして表示
+const pinnedItems = items.filter(d => d.pinned);
+const normalItems = items.filter(d => !d.pinned);
 const groups = {};
-items.forEach(d => { const s = getDocSubjectLabel(d); (groups[s] = groups[s] || []).push(d); });
-grid.innerHTML = sortSubjectNames(Object.keys(groups)).map(s =>
+normalItems.forEach(d => { const s = getDocSubjectLabel(d); (groups[s] = groups[s] || []).push(d); });
+let html = '';
+if (pinnedItems.length) {
+html += '<div class="lib-group-head" style="background:#fef3c7;color:#92400e;"><span>★ 固定中（ピン留め）</span><span>' + pinnedItems.length + '件</span></div>'
++ pinnedItems.map(buildCardHtml).join('');
+}
+html += sortSubjectNames(Object.keys(groups)).map(s =>
 '<div class="lib-group-head"><span>' + esc(s) + '</span><span>' + groups[s].length + '件</span></div>'
 + groups[s].map(buildCardHtml).join('')
 ).join('');
+grid.innerHTML = html;
 } else {
 grid.innerHTML = items.map(buildCardHtml).join('');
 }
@@ -1363,13 +1500,26 @@ const accBtn = e.target.closest('[data-acc-toggle]');
 if (accBtn) { const k = accBtn.dataset.accToggle; if (Object.prototype.hasOwnProperty.call(foldState, k)) { foldState[k] = !foldState[k]; applyFoldState(); } return; }
 const paperBlk = e.target.closest('#paper [data-bid]');
 if (paperBlk) { st.selectedBlockId = paperBlk.dataset.bid; foldState.blockEditor = true; applyFoldState(); renderBlockList(); renderBlockEditor(); renderMainPaper(); return; }
-const t = e.target.closest('[data-nav], [data-mode], [data-pvh], [data-libtab], [data-libsubj], [data-pvdoc], [data-lpvmode], [data-opendoc], [data-printdoc], [data-backedit], [data-dupdoc], [data-deldoc], [data-deltpl], [data-addblk], [data-ins]');
+const t = e.target.closest('[data-nav], [data-mode], [data-pvh], [data-libtab], [data-libsubj], [data-libprintmode], [data-libsort], [data-pindoc], [data-pvdoc], [data-lpvmode], [data-opendoc], [data-printdoc], [data-backedit], [data-dupdoc], [data-deldoc], [data-deltpl], [data-addblk], [data-ins]');
 if (!t) return;
 if (t.dataset.nav) { st.nav = t.dataset.nav; st.zoomOverride = null; renderAll(); return; }
 if (t.dataset.mode) { st.mode = t.dataset.mode; renderAll(); return; }
 if (t.dataset.pvh) { st.previewH = t.dataset.pvh; st.zoomOverride = null; renderAll(); return; }
 if (t.dataset.libtab) { st.libTab = t.dataset.libtab; renderLibrary(); return; }
 if (t.dataset.libsubj) { st.libSubject = t.dataset.libsubj; renderLibrary(); return; }
+if (t.dataset.libprintmode) { st.libPrintMode = t.dataset.libprintmode; renderLibrary(); return; }
+if (t.dataset.libsort) { st.libSort = t.dataset.libsort; renderLibrary(); return; }
+if (t.dataset.pindoc) {
+const target = st.lib.find(d => d.id === t.dataset.pindoc);
+if (target) {
+target.pinned = !target.pinned;
+if (st.doc && st.doc.id === target.id) st.doc.pinned = target.pinned;
+saveLib();
+showToast(target.pinned ? '★ 上部に固定しました' : '固定を解除しました');
+renderLibrary();
+}
+return;
+}
 if (t.dataset.lpvmode) { st.lpvMode = t.dataset.lpvmode; renderLibPreviewModal(); return; }
 if (t.dataset.backedit) { st.nav = 'edit'; renderAll(); return; }
 if (t.dataset.pvdoc) {
@@ -1378,9 +1528,9 @@ const targetDoc = isTpl ? findTemplateById(t.dataset.pvdoc) : st.lib.find(d => d
 if (targetDoc) openLibPreview(targetDoc, isTpl);
 return;
 }
-if (t.dataset.printdoc) { const s = st.lib.find(d => d.id === t.dataset.printdoc); if (s) printDocsBatch([s], 'student'); return; }
+if (t.dataset.printdoc) { const s = st.lib.find(d => d.id === t.dataset.printdoc); if (s) printDocsBatch([s], st.libPrintMode); return; }
 if (t.dataset.opendoc) { const isTpl = t.dataset.istpl === '1'; openDocForEdit(isTpl ? findTemplateById(t.dataset.opendoc) : st.lib.find(d => d.id === t.dataset.opendoc), isTpl); return; }
-if (t.dataset.dupdoc) { const s = st.lib.find(d => d.id === t.dataset.dupdoc); if (!s) return; const cp = clone(s); cp.id = 'my_' + Date.now(); cp.title = (cp.title || '無題') + '（コピー）'; st.lib.unshift(cp); saveLib(); renderLibrary(); showToast('複製しました'); return; }
+if (t.dataset.dupdoc) { const s = st.lib.find(d => d.id === t.dataset.dupdoc); if (!s) return; const cp = clone(s); cp.id = 'my_' + Date.now(); cp.pinned = false; cp.title = (cp.title || '無題') + '（コピー）'; st.lib.unshift(cp); saveLib(); renderLibrary(); showToast('複製しました'); return; }
 if (t.dataset.deldoc) {
 const s = st.lib.find(d => d.id === t.dataset.deldoc);
 if (s) {
@@ -1419,12 +1569,12 @@ if (!st.doc) return;
 const cp = clone(st.doc); cp.updatedAt = Date.now();
 if (!cp.id || cp.id.startsWith('tpl_')) cp.id = 'my_' + Date.now();
 const idx = st.lib.findIndex(d => d.id === cp.id);
-if (idx >= 0) st.lib[idx] = cp; else st.lib.unshift(cp);
+if (idx >= 0) { cp.pinned = Boolean(st.lib[idx].pinned); st.lib[idx] = cp; } else st.lib.unshift(cp);
 st.doc = cp; saveCur(); saveLib(); updateDocNameBars(); showToast('上書き保存しました');
 });
 $('btnHeaderSaveNew')?.addEventListener('click', () => {
 if (!st.doc) return;
-const cp = clone(st.doc); cp.id = 'my_' + Date.now(); cp.updatedAt = Date.now();
+const cp = clone(st.doc); cp.id = 'my_' + Date.now(); cp.pinned = false; cp.updatedAt = Date.now();
 st.lib.unshift(cp); st.doc = cp; saveCur(); saveLib(); updateDocNameBars(); showToast('新規保存しました');
 });
 $('btnAiModelBadge')?.addEventListener('click', () => $('aiSettingsModal')?.classList.remove('hidden'));
@@ -1438,7 +1588,7 @@ $('addBlockCol')?.addEventListener('change', updateAccSummaries);
 $('lpvCloseX')?.addEventListener('click', closeLibPreview);
 $('btnLpvClose')?.addEventListener('click', closeLibPreview);
 $('libPreviewModal')?.addEventListener('click', e => { if (e.target === $('libPreviewModal')) closeLibPreview(); });
-$('btnLpvPrint')?.addEventListener('click', () => { if (st.lpvDoc) printDocsBatch([st.lpvDoc], st.lpvMode); });
+$('btnLpvPrint')?.addEventListener('click', () => { if (st.lpvDoc) downloadDocsAsPdf([st.lpvDoc], st.lpvMode, $('btnLpvPrint')); });
 $('btnLpvOpen')?.addEventListener('click', () => {
 if (!st.lpvDoc) return;
 const docToOpen = clone(st.lpvDoc), isTpl = st.lpvIsTpl;
@@ -1537,14 +1687,18 @@ st.deletedTpls = []; saveDeletedTpls(); renderLibrary(); showToast('復元しま
 });
 $('btnLibSelectAll')?.addEventListener('click', () => { st.libSelectedIds = getFilteredMyDocs().map(d => d.id); renderLibrary(); });
 $('btnLibClearSel')?.addEventListener('click', () => { st.libSelectedIds = []; renderLibrary(); });
+$('btnLibBatchPdf')?.addEventListener('click', () => {
+const docs = st.libSelectedIds.map(id => st.lib.find(d => d.id === id)).filter(Boolean);
+downloadDocsAsPdf(docs, st.libPrintMode, $('btnLibBatchPdf'));
+});
 $('btnLibBatchPrint')?.addEventListener('click', () => {
-const docs = st.lib.filter(d => st.libSelectedIds.includes(d.id));
-printDocsBatch(docs, 'student');
+const docs = st.libSelectedIds.map(id => st.lib.find(d => d.id === id)).filter(Boolean);
+printDocsBatch(docs, st.libPrintMode);
 });
 $('btnLibDuplexPrint')?.addEventListener('click', () => {
 if (st.libSelectedIds.length !== 2) return;
 const docs = st.libSelectedIds.map(id => st.lib.find(d => d.id === id)).filter(Boolean);
-printDocsBatch(docs, 'student');
+printDocsBatch(docs, st.libPrintMode);
 });
 $('btnPrintStudent')?.addEventListener('click', () => {
 st.mode = 'student';
