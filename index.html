@@ -104,6 +104,21 @@ textarea.ctrl { min-height: 64px; resize: vertical; line-height: 1.5; }
 .ai-attach-rm { border: none; background: rgba(15,23,42,0.08); color: #334155; border-radius: 999px; width: 20px; height: 20px; font-size: 11px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .chat-bridge-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed #bfdbfe; }
 .chat-bridge-label { font-size: 10.5px; font-weight: 800; color: #1e40af; margin-right: 2px; }
+.ai-quick-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+.ai-quick-chip { border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; min-height: 24px; }
+.ai-quick-chip:hover { background: #dbeafe; }
+/* AI Dedicated Page Chat */
+.ai-chat-feed { display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 50dvh; overflow-y: auto; padding: 10px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.ai-msg { display: flex; flex-direction: column; gap: 5px; max-width: 92%; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.ai-msg.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 3px; }
+.ai-msg.ai { align-self: flex-start; background: #fff; color: var(--navy); border: 1px solid var(--border-light); border-bottom-left-radius: 3px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.ai-msg-meta { font-size: 10.5px; font-weight: 800; opacity: 0.78; }
+.ai-msg-change-box { margin-top: 4px; padding: 7px 9px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; font-size: 11.5px; color: #0c4a6e; display: flex; flex-direction: column; gap: 6px; }
+.ai-msg-change-box.applied { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.ai-msg-empty { margin: auto; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.7; padding: 18px 10px; }
+/* AI Mini Preview */
+.ai-mini-pv-wrap { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+.ai-mini-pv-viewport { height: 34vh; min-height: 170px; max-height: 360px; overflow: auto; background: #e2e8f0; border: 1px solid var(--border-light); border-radius: 8px; padding: 8px; display: flex; justify-content: center; align-items: flex-start; -webkit-overflow-scrolling: touch; }
 /* Accordion */
 .acc-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius); flex-shrink: 0; }
 .acc-header { width: 100%; border: none; background: #fff; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; min-height: 44px; text-align: left; border-radius: var(--radius); }
@@ -210,7 +225,7 @@ textarea.ctrl { min-height: 64px; resize: vertical; line-height: 1.5; }
 @page { size: A3 landscape; margin: 0; }
 @media print {
 html, body, .app-shell { height: auto !important; overflow: visible !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.app-header, #paneEditor, #previewTopWrap, .no-print, .modal-backdrop, .toast, #viewLibrary, #viewExport { display: none !important; }
+.app-header, #paneEditor, #previewTopWrap, .no-print, .modal-backdrop, .toast, #viewAi, #viewLibrary, #viewExport { display: none !important; }
 .workspace, #paperStage, .preview-viewport { display: block !important; position: static !important; width: auto !important; height: auto !important; max-width: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; overflow: visible !important; border: none !important; box-shadow: none !important; }
 #paperZoomOuter, #paperZoomWrapper { width: auto !important; height: auto !important; transform: none !important; margin: 0 !important; }
 #paper { box-shadow: none !important; width: 100% !important; min-height: calc(var(--paper-h-mm, 297mm) - 24mm) !important; }
@@ -247,11 +262,12 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <button type="button" id="btnRedo" class="btn btn-soft btn-sm" title="一手送る (Ctrl+Y)" disabled>↷ 送る</button>
 <button type="button" id="btnHeaderSave" class="btn btn-green btn-sm">上書き保存</button>
 <button type="button" id="btnHeaderSaveNew" class="btn btn-primary btn-sm">新規保存</button>
+<button type="button" id="btnHeaderJsonPaste" class="btn btn-soft btn-sm" title="JSONコードを貼り付けて取り込む">JSON読取</button>
 </div>
 </div>
 <nav class="main-nav">
 <button type="button" data-nav="edit" class="nav-tab active">編集</button>
-<button type="button" data-nav="full" class="nav-tab">完成図</button>
+<button type="button" data-nav="ai" class="nav-tab">AI</button>
 <button type="button" data-nav="library" class="nav-tab">一覧</button>
 <button type="button" data-nav="export" class="nav-tab">共有・出力</button>
 </nav>
@@ -295,39 +311,6 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 </div>
 </section>
 <main id="paneEditor">
-<div class="card ai-inline-card">
-<div class="flex-between">
-<div class="card-title">AI指示</div>
-<button type="button" id="btnAiModelBadge" class="ai-model-badge" title="AIモデル・カスタム指示を変更">
-<span class="ai-model-dot"></span>
-<span id="aiModelBadgeText">Gemini 2.5 Flash</span>
-</button>
-</div>
-<div class="field">
-<textarea id="aiPrompt" class="ctrl" style="min-height:52px;" placeholder="例：余弦定理の類題を追加して／2問横並びの練習問題を追加して／公式枠を追加して"></textarea>
-</div>
-<div class="flex-row">
-<button type="button" id="btnRunAi" class="btn btn-primary btn-sm">AIに指示</button>
-<button type="button" id="btnAiAttach" class="btn btn-soft btn-sm">📎 画像・ファイル添付</button>
-<input type="file" id="aiFileInput" accept="image/*,.pdf,application/pdf,.txt,.csv,.md,.json" multiple class="hidden">
-</div>
-<div class="chat-bridge-bar">
-<span class="chat-bridge-label">チャット連携</span>
-<button type="button" id="btnOpenJsonFile" class="btn btn-primary btn-xs">📂 JSONファイル読込</button>
-<button type="button" id="btnOpenJsonPaste" class="btn btn-green btn-xs">📋 JSON貼り付け取込</button>
-<button type="button" id="btnCopyDocJson" class="btn btn-soft btn-xs">📤 編集用JSONコピー</button>
-<input type="file" id="directJsonFileInput" accept=".json,application/json" class="hidden">
-</div>
-<div id="aiAttachList" class="ai-attach-list hidden"></div>
-<div id="aiResultWrap" class="ai-result-box hidden">
-<div id="aiResultHeading" style="font-size:11.5px;font-weight:800;color:#1d4ed8;">生成プレビュー</div>
-<div id="aiResultText" style="font-size:12.5px;white-space:pre-wrap;"></div>
-<div class="flex-row">
-<button type="button" id="btnApplyAi" class="btn btn-green btn-sm">プリントに反映</button>
-<button type="button" id="btnClearAi" class="btn btn-soft btn-sm">閉じる</button>
-</div>
-</div>
-</div>
 <section class="acc-card is-open" data-acc-key="basic">
 <button type="button" class="acc-header" data-acc-toggle="basic" aria-expanded="true">
 <span class="acc-head-left"><span class="acc-arrow" id="accArrow_basic">▼</span><span class="card-title">基本設定</span></span>
@@ -425,6 +408,71 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 </section>
 </main>
 </div>
+<section id="viewAi" class="scroll-view hidden">
+<div class="lib-editing-bar">
+<div class="flex-row" style="min-width:0;flex:1;">
+<span class="doc-badge">現在編集中</span>
+<span id="aiUnsavedBadge" class="doc-badge unsaved hidden">未保存</span>
+<span id="aiEditingTitle" class="doc-title-text">（無題）</span>
+<span id="aiEditingMeta" class="doc-meta-text"></span>
+</div>
+<button type="button" id="btnAiBackToEdit" class="btn btn-primary btn-sm">編集に戻る</button>
+</div>
+<div class="card ai-inline-card">
+<div class="flex-between">
+<div class="flex-row">
+<span class="card-title">AIプリント編集アシスタント</span>
+<span id="aiTargetHint" class="tag blue">既存編集・追加を自動判別</span>
+</div>
+<div class="flex-row">
+<button type="button" id="btnAiMiniPvToggle" class="btn btn-soft btn-xs" title="その場で紙面の仕上がりを確認">📄 紙面を確認</button>
+<button type="button" id="btnAiModelBadge" class="ai-model-badge" title="AIモデル・カスタム指示を変更">
+<span class="ai-model-dot"></span>
+<span id="aiModelBadgeText">Gemini 3 Flash</span>
+</button>
+<button type="button" id="btnClearAiChat" class="btn btn-soft btn-xs" title="会話履歴をクリア">履歴クリア</button>
+</div>
+</div>
+<div id="aiMiniPvWrap" class="ai-mini-pv-wrap hidden">
+<div class="flex-between">
+<div class="seg">
+<button type="button" data-aiminipvmode="student" class="seg-btn active">生徒配布用</button>
+<button type="button" data-aiminipvmode="teacher" class="seg-btn">教員用</button>
+</div>
+<span id="aiMiniPvFit" class="tag">100%</span>
+</div>
+<div id="aiMiniPvViewport" class="ai-mini-pv-viewport">
+<div id="aiMiniPvOuter" class="zoom-outer">
+<div id="aiMiniPvWrapper" class="zoom-wrapper">
+<div id="aiMiniPvPaper" class="paper-sheet font-mincho"></div>
+</div>
+</div>
+</div>
+</div>
+<div id="aiChatFeed" class="ai-chat-feed"></div>
+<div class="field">
+<textarea id="aiPrompt" class="ctrl" style="min-height:60px;"></textarea>
+</div>
+<div class="flex-between">
+<div class="flex-row">
+<button type="button" id="btnRunAi" class="btn btn-primary btn-sm">✨ AIに送信</button>
+<button type="button" id="btnAiAttach" class="btn btn-soft btn-sm">📎 画像・PDF添付</button>
+<input type="file" id="aiFileInput" accept="image/*,.pdf,application/pdf,.txt,.csv,.md,.json" multiple class="hidden">
+</div>
+<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;">
+<input type="checkbox" id="chkAiAutoApply" checked> 変更を自動で反映
+</label>
+</div>
+<div id="aiAttachList" class="ai-attach-list hidden"></div>
+<div class="chat-bridge-bar">
+<span class="chat-bridge-label">チャット連携</span>
+<button type="button" id="btnOpenJsonFile" class="btn btn-primary btn-xs">📂 JSONファイル読込</button>
+<button type="button" id="btnOpenJsonPaste" class="btn btn-green btn-xs">📋 JSON貼り付け取込</button>
+<button type="button" id="btnCopyDocJson" class="btn btn-soft btn-xs">📤 編集用JSONコピー</button>
+<input type="file" id="directJsonFileInput" accept=".json,application/json" class="hidden">
+</div>
+</div>
+</section>
 <section id="viewLibrary" class="scroll-view hidden">
 <div class="lib-editing-bar">
 <div class="flex-row" style="min-width:0;flex:1;">
@@ -453,6 +501,7 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <div class="seg" title="出力モード">
 <button type="button" data-libprintmode="student" class="seg-btn active">生徒用</button>
 <button type="button" data-libprintmode="teacher" class="seg-btn">教員用</button>
+<button type="button" data-libprintmode="both" class="seg-btn">両方</button>
 </div>
 <div class="seg" title="並び順">
 <button type="button" data-libsort="updated" class="seg-btn active">更新順</button>
@@ -484,7 +533,7 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 </div>
 <div class="card">
 <div class="card-title">データのバックアップ・復元（JSON）</div>
-<p style="margin:0;font-size:12.5px;color:var(--muted);">Myプリント・編集中データ・AI設定をJSONファイルで書き出し・復元します。</p>
+<p style="margin:0;font-size:12.5px;color:var(--muted);">Myプリント・編集中データ・AI設定をJSONファイルで書き出し・復元します（PC・スマホ間のデータ移行にも使えます）。</p>
 <div class="flex-row">
 <button type="button" id="btnExportJson" class="btn btn-primary">JSONバックアップを書き出す</button>
 <button type="button" id="btnImportJson" class="btn btn-green">JSONから復元する</button>
@@ -537,6 +586,7 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <div class="field">
 <label for="aiModelSelect">使用するAIモデル</label>
 <select id="aiModelSelect" class="ctrl">
+<option value="gemini-3-flash-preview">Gemini 3 Flash（最新・おすすめ）</option>
 <option value="gemini-2.5-flash">Gemini 2.5 Flash（標準・高速）</option>
 <option value="gemini-2.5-pro">Gemini 2.5 Pro（高精度）</option>
 <option value="gemini-2.0-flash">Gemini 2.0 Flash（軽量）</option>
@@ -545,7 +595,7 @@ body.is-batch-printing #batchPrintMount { display: block !important; }
 <div class="field">
 <label for="aiApiKey">Gemini APIキー（Google AI Studio）</label>
 <div class="flex-row" style="flex-wrap:nowrap;">
-<input type="password" id="aiApiKey" class="ctrl" style="flex:1;" autocomplete="off" placeholder="AIza...">
+<input type="password" id="aiApiKey" class="ctrl" style="flex:1;" autocomplete="off" placeholder="AIza...（外部ブラウザ利用時に必要）">
 <button type="button" id="btnToggleApiKey" class="btn btn-soft btn-sm" style="flex-shrink:0;">表示</button>
 </div>
 <div style="font-size:11px;color:var(--muted);">APIキーはこの端末のlocalStorageのみに保存されます。</div>
@@ -602,11 +652,12 @@ const KEY_LIB = 'prisapo_lib_v1';
 const KEY_DEL_TPLS = 'prisapo_del_tpls_v1';
 const KEY_AI_SETTINGS = 'prisapo_ai_settings_v1';
 const AI_MODELS = {
+'gemini-3-flash-preview': { label: 'Gemini 3 Flash', desc: '最新・おすすめ' },
 'gemini-2.5-flash': { label: 'Gemini 2.5 Flash', desc: '標準・高速' },
 'gemini-2.5-pro': { label: 'Gemini 2.5 Pro', desc: '高精度' },
 'gemini-2.0-flash': { label: 'Gemini 2.0 Flash', desc: '軽量' }
 };
-const DEFAULT_AI_SETTINGS = { model: 'gemini-2.5-flash', customInstruction: '', apiKey: '' };
+const DEFAULT_AI_SETTINGS = { model: 'gemini-3-flash-preview', customInstruction: '', apiKey: '' };
 const PAPERS = {
 A3_L: { label: 'A3横', w: 1587, h: 1123, wMm: 420, hMm: 297, css: 'A3 landscape' },
 B4_L: { label: 'B4横', w: 1376, h: 971, wMm: 364, hMm: 257, css: 'B4 landscape' },
@@ -623,6 +674,16 @@ const TYPE_LABELS = {
 heading: '見出し', example: '例題', practice: '練習', exercise: '2問横並び',
 box: '囲み枠', explain: '証明/解説', figure: '図形', rule: '罫線/方眼', table: '表', space: 'スペース'
 };
+const FIG_OPTIONS = [
+{ value: 'none', label: 'なし' },
+{ value: 'triangle_abc', label: '一般三角形 ABC' },
+{ value: 'right_triangle', label: '直角三角形' },
+{ value: 'unit_circle', label: '単位円' },
+{ value: 'circle_center', label: '円と半径 r' },
+{ value: 'coord_plane', label: '座標平面 (xy軸)' },
+{ value: 'parabola', label: '放物線' },
+{ value: 'number_line', label: '数直線' }
+];
 const BLANK_DOC = {
 id: 'doc_blank', subject: '数学Ⅰ', title: '新規プリント', subtitle: '',
 paper: 'A3_L', cols: 2, showDivider: true, safeGuide: true, fontFamily: 'mincho', fontSize: 12, lineHeight: 1.5, marginPreset: 'normal',
@@ -635,14 +696,14 @@ const STANDARD_TEMPLATES = [{
 id: 'tpl_trig3_cosine', isTemplate: true, subject: '数学Ⅰ', title: '三角比③', subtitle: '',
 paper: 'A3_L', cols: 2, showDivider: true, safeGuide: true, fontFamily: 'mincho', fontSize: 12, lineHeight: 1.5, marginPreset: 'normal',
 blocks: [
-{ id: 't3_l1', col: 'left', type: 'heading', title: '5 余弦定理', body: '直角三角形においては、3辺の長さの間に三平方の定理が成り立つ。\n一般の三角形において、3辺の長さの間に成り立つ関係を調べよう。', spaceMm: 8 },
-{ id: 't3_l2', col: 'left', type: 'explain', title: 'A 余弦定理の証明', body: '△ABCの頂点Cから辺ABまたはその延長に垂線CDを下ろし、直角三角形BCDに三平方の定理を適用する。', answerNote: 'a^2 = b^2 + c^2 - 2bc cos A を導く。', spaceMm: 62 },
-{ id: 't3_l3', col: 'left', type: 'box', title: '余弦定理', body: 'a^2 = [[b^2 + c^2 - 2bc cos A]]\nb^2 = [[c^2 + a^2 - 2ca cos B]]\nc^2 = [[a^2 + b^2 - 2ab cos C]]', boxStyle: 'double', fig: 'triangle_abc', spaceMm: 22 },
-{ id: 't3_l4', col: 'left', type: 'box', title: '余弦定理の変形', body: 'cos A = [[分数(b^2 + c^2 - a^2, 2bc)]]\ncos B = [[分数(c^2 + a^2 - b^2, 2ca)]]\ncos C = [[分数(a^2 + b^2 - c^2, 2ab)]]', boxStyle: 'double', spaceMm: 8 },
-{ id: 't3_r1', col: 'right', type: 'example', title: '例題6', body: '△ABCにおいて、b = √3, c = 2, A = 150° のとき、a を求めよ。', fig: 'triangle_abc', answerNote: 'a^2 = 3 + 4 - 4√3・(-分数(√3, 2)) = 13\na > 0 より a = √13', spaceMm: 38 },
-{ id: 't3_r2', col: 'right', type: 'exercise', title: '練習23', sub1: 'a = 3, c = 2√2, B = 45° のとき b', sub2: 'a = 3, b = 5, C = 120° のとき c', answerNote: '(1) b = √5\n(2) c = 7', spaceMm: 42 },
-{ id: 't3_r3', col: 'right', type: 'example', title: '例題7', body: '△ABCにおいて、a = 3, b = 2, c = √7 のとき、C を求めよ。', fig: 'triangle_abc', answerNote: 'cos C = 分数(9 + 4 - 7, 12) = 分数(1, 2) より C = 60°', spaceMm: 38 },
-{ id: 't3_r4', col: 'right', type: 'exercise', title: '練習25', sub1: 'a = √7, b = 1, c = 2√3 のとき A', sub2: 'a = 1, b = √5, c = √2 のとき B', answerNote: '(1) A = 30°\n(2) B = 135°', spaceMm: 38 }
+{ id: 't3_l1', col: 'left', type: 'heading', title: '5 余弦定理', body: '直角三角形においては、3辺の長さの間に三平方の定理が成り立つ。\n一般の三角形において、3辺の長さの間に成り立つ関係を調べよう。', boxStyle: 'none', boxMinHeightMm: 0, fig: 'none', answerNote: '', spaceMm: 8 },
+{ id: 't3_l2', col: 'left', type: 'explain', title: 'A 余弦定理の証明', body: '△ABCの頂点Cから辺ABまたはその延長に垂線CDを下ろし、直角三角形BCDに三平方の定理を適用する。', boxStyle: 'none', boxMinHeightMm: 0, fig: 'none', answerNote: 'a^2 = b^2 + c^2 - 2bc cos A を導く。', spaceMm: 55 },
+{ id: 't3_l3', col: 'left', type: 'box', title: '余弦定理', body: '\n\n\n', boxStyle: 'double', boxMinHeightMm: 40, fig: 'triangle_abc', answerNote: 'a^2 = b^2 + c^2 - 2bc cos A\nb^2 = c^2 + a^2 - 2ca cos B\nc^2 = a^2 + b^2 - 2ab cos C', spaceMm: 35 },
+{ id: 't3_l4', col: 'left', type: 'box', title: '余弦定理の変形', body: '\n\n\n', boxStyle: 'double', boxMinHeightMm: 60, fig: 'none', answerNote: 'cos A = 分数(b^2 + c^2 - a^2, 2bc)\ncos B = 分数(c^2 + a^2 - b^2, 2ca)\ncos C = 分数(a^2 + b^2 - c^2, 2ab)', spaceMm: 2 },
+{ id: 't3_r1', col: 'right', type: 'example', title: '例題6', body: '△ABCにおいて、b = √3, c = 2, A = 150° のとき、a を求めよ。', boxStyle: 'none', boxMinHeightMm: 0, fig: 'triangle_abc', answerNote: 'a^2 = 3 + 4 - 4√3・(-分数(√3, 2)) = 13\na > 0 より a = √13', spaceMm: 38 },
+{ id: 't3_r2', col: 'right', type: 'exercise', title: '練習23', sub1: 'a = 3, c = 2√2, B = 45° のとき b', sub2: 'a = 3, b = 5, C = 120° のとき c', boxStyle: 'none', boxMinHeightMm: 0, fig: 'none', answerNote: '(1) b = √5\n(2) c = 7', spaceMm: 40 },
+{ id: 't3_r3', col: 'right', type: 'example', title: '例題7', body: '△ABCにおいて、a = 3, b = 2, c = √7 のとき、C を求めよ。', boxStyle: 'none', boxMinHeightMm: 0, fig: 'triangle_abc', answerNote: 'cos C = 分数(9 + 4 - 7, 12) = 分数(1, 2) より C = 60°', spaceMm: 38 },
+{ id: 't3_r4', col: 'right', type: 'exercise', title: '練習25', sub1: 'a = √7, b = 1, c = 2√3 のとき A', sub2: 'a = 1, b = √5, c = √2 のとき B', boxStyle: 'none', boxMinHeightMm: 0, fig: 'none', answerNote: '(1) A = 30°\n(2) B = 135°', spaceMm: 38 }
 ]
 }];
 const st = {
@@ -652,7 +713,8 @@ libPrintMode: 'student', libSort: 'updated',
 lpvDoc: null, lpvIsTpl: false, lpvMode: 'student',
 doc: null, selectedBlockId: null, lib: [], deletedTpls: [],
 aiSettings: clone(DEFAULT_AI_SETTINGS), undo: [], redo: [],
-aiLastBlock: null, aiAttachments: []
+aiBusy: false, aiAutoApply: true, aiMessages: [], aiAttachments: [],
+aiMiniPvOpen: false, aiMiniPvMode: 'student', lastFitInfo: null
 };
 const foldState = { basic: true, blockList: false, blockEditor: true, blockAdd: false };
 let toastTimer = null;
@@ -705,11 +767,13 @@ d.updatedAt = d.updatedAt ? Number(d.updatedAt) : Date.now();
 if (!Array.isArray(d.blocks) || !d.blocks.length) d.blocks = clone(BLANK_DOC.blocks);
 d.blocks = d.blocks.map((b, i) => {
 const mm = Number.isFinite(Number(b.spaceMm)) ? Math.max(0, Number(b.spaceMm)) : 20;
+const boxMinMm = Number.isFinite(Number(b.boxMinHeightMm)) ? Math.max(0, Number(b.boxMinHeightMm)) : 0;
 return {
 id: b.id || ('blk_' + Date.now() + '_' + i), col: b.col === 'right' ? 'right' : 'left',
 type: TYPE_LABELS[b.type] ? b.type : 'example', title: b.title != null ? String(b.title) : '',
 body: b.body != null ? String(b.body) : '', sub1: b.sub1 != null ? String(b.sub1) : '', sub2: b.sub2 != null ? String(b.sub2) : '',
 subLayout: b.subLayout === 'vertical' ? 'vertical' : 'horizontal', boxStyle: b.boxStyle || 'none',
+boxMinHeightMm: boxMinMm,
 tableText: b.tableText != null ? String(b.tableText) : '', ruleStyle: b.ruleStyle || 'hr_solid',
 ruleRows: Number(b.ruleRows) || 4, ruleHeight: Number(b.ruleHeight) || 26, fig: b.fig || 'none',
 figSize: Number(b.figSize) || 100, figAlign: b.figAlign || 'right', figCaption: b.figCaption != null ? String(b.figCaption) : '',
@@ -746,7 +810,6 @@ if (st.doc) {
 st.doc.updatedAt = Date.now();
 const idx = st.lib.findIndex(d => d.id === st.doc.id);
 if (idx >= 0) {
-// ピン留め状態を維持したまま上書き
 st.doc.pinned = Boolean(st.lib[idx].pinned);
 st.lib[idx] = clone(st.doc);
 saveLib();
@@ -871,7 +934,8 @@ content = '<div class="p-row"><div style="flex:1;min-width:0;">' + (b.title ? '<
 + (figBlock && !isWideFig ? '<div class="p-fig">' + figBlock + '</div>' : '') + '</div>'
 + (figBlock && isWideFig ? '<div class="p-fig-wide" style="align-items:' + alignCss + ';">' + figBlock + '</div>' : '');
 }
-const wrapped = boxCls ? '<div class="' + boxCls + '">' + content + '</div>' : content;
+const wrappedStyle = (boxCls && Number(b.boxMinHeightMm) > 0) ? ' style="min-height:' + Number(b.boxMinHeightMm) + 'mm;"' : '';
+const wrapped = boxCls ? '<div class="' + boxCls + '"' + wrappedStyle + '>' + content + '</div>' : content;
 const teacherNoteHtml = (isTeacher && (b.answerNote || '').trim()) ? '<div class="teacher-note">【解答・解説】' + renderMathText(b.answerNote, 'teacher') + '</div>' : '';
 const spMm = Math.max(0, Number(b.spaceMm) || 0);
 const spHtml = spMm > 0 ? '<div class="p-space' + (b.calcFrame ? ' calc-frame' : '') + '" style="height:' + spMm + 'mm;"></div>' : '';
@@ -913,11 +977,102 @@ try {
 const spec = PAPERS[doc.paper] || PAPERS.A3_L, pxPerMm = spec.h / spec.hMm;
 const contentH = el.scrollHeight || spec.h;
 const pct = Math.round((contentH / spec.h) * 100), overPx = Math.max(0, contentH - spec.h), overMm = Math.ceil(overPx / pxPerMm);
+const status = overPx > 4 ? 'over' : (pct > 94 ? 'warn' : 'ok');
+st.lastFitInfo = {
+paperLabel: spec.label,
+usagePercent: pct,
+overMm,
+status,
+summary: status === 'over'
+? (spec.label + ' ' + pct + '%（約' + overMm + 'mm超過・はみ出し中）')
+: (status === 'warn' ? (spec.label + ' ' + pct + '%（余白ギリギリ）') : (spec.label + ' ' + pct + '%（1ページ内に収まっています）'))
+};
 bar.classList.remove('fit-ok', 'fit-warn', 'fit-over');
 if (overPx > 4) { bar.classList.add('fit-over'); badge.textContent = 'はみ出し'; msgEl.textContent = spec.label + ' ' + pct + '%（約' + overMm + 'mm超過）'; }
 else if (pct > 94) { bar.classList.add('fit-warn'); badge.textContent = '注意'; msgEl.textContent = spec.label + ' ' + pct + '%（余白ギリギリ）'; }
 else { bar.classList.add('fit-ok'); badge.textContent = 'OK'; msgEl.textContent = spec.label + ' ' + pct + '%（1ページ内）'; }
 } catch (e) {}
+}
+function measureCurrentPrintFit() {
+if (!st.doc) return null;
+const spec = PAPERS[st.doc.paper] || PAPERS.A3_L;
+const pxPerMm = spec.h / spec.hMm;
+const mSpec = MARGINS[st.doc.marginPreset] || MARGINS.normal;
+let targetEl = null;
+let tempStage = null;
+const mainPaper = $('paper');
+const miniPaper = $('aiMiniPvPaper');
+if (st.nav === 'edit' && mainPaper && mainPaper.offsetParent !== null) {
+targetEl = mainPaper;
+} else if (st.nav === 'ai' && st.aiMiniPvOpen && miniPaper && miniPaper.offsetParent !== null) {
+targetEl = miniPaper;
+} else {
+tempStage = document.createElement('div');
+tempStage.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;';
+tempStage.innerHTML = '<div class="paper-sheet font-' + (st.doc.fontFamily || 'mincho') + '" style="width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(st.doc.fontSize) || 12) + 'pt;line-height:' + (Number(st.doc.lineHeight) || 1.5) + ';">'
++ buildPaperInnerHtml(st.doc, 'student', false) + '</div>';
+document.body.appendChild(tempStage);
+targetEl = tempStage.firstElementChild;
+}
+try {
+const contentH = (targetEl && targetEl.scrollHeight) || spec.h;
+const pct = Math.round((contentH / spec.h) * 100);
+const overPx = Math.max(0, contentH - spec.h);
+const overMm = Math.ceil(overPx / pxPerMm);
+const status = overPx > 4 ? 'over' : (pct > 94 ? 'warn' : 'ok');
+st.lastFitInfo = {
+paperLabel: spec.label,
+usagePercent: pct,
+overMm,
+status,
+summary: status === 'over'
+? (spec.label + ' ' + pct + '%（約' + overMm + 'mm超過・はみ出し中）')
+: (status === 'warn' ? (spec.label + ' ' + pct + '%（余白ギリギリ）') : (spec.label + ' ' + pct + '%（1ページ内に収まっています）'))
+};
+return st.lastFitInfo;
+} finally {
+if (tempStage && tempStage.parentNode) tempStage.parentNode.removeChild(tempStage);
+}
+}
+/* ===== AI Tab Mini Preview ===== */
+function fitAiMiniPreviewScale() {
+const wrap = $('aiMiniPvWrap');
+if (!wrap || wrap.classList.contains('hidden') || !st.doc) return;
+const vp = $('aiMiniPvViewport'), out = $('aiMiniPvOuter'), wr = $('aiMiniPvWrapper'), paper = $('aiMiniPvPaper');
+if (!vp || !out || !wr || !paper) return;
+const spec = PAPERS[st.doc.paper] || PAPERS.A3_L;
+const availW = Math.max(200, vp.clientWidth - 18);
+const sc = Math.max(0.14, Math.min(0.95, availW / spec.w));
+const actualH = Math.max(spec.h, paper.scrollHeight || spec.h);
+wr.style.transform = 'scale(' + sc + ')';
+out.style.width = Math.round(spec.w * sc) + 'px';
+out.style.height = Math.round(actualH * sc) + 'px';
+}
+function renderAiMiniPreview() {
+const wrap = $('aiMiniPvWrap'), btn = $('btnAiMiniPvToggle'), paper = $('aiMiniPvPaper');
+if (btn) btn.textContent = st.aiMiniPvOpen ? '📄 紙面を閉じる' : '📄 紙面を確認';
+if (!wrap) return;
+wrap.classList.toggle('hidden', !st.aiMiniPvOpen);
+if (!st.aiMiniPvOpen || !st.doc || !paper) return;
+document.querySelectorAll('[data-aiminipvmode]').forEach(b => b.classList.toggle('active', b.dataset.aiminipvmode === st.aiMiniPvMode));
+const spec = PAPERS[st.doc.paper] || PAPERS.A3_L;
+const mSpec = MARGINS[st.doc.marginPreset] || MARGINS.normal;
+paper.className = 'paper-sheet font-' + (st.doc.fontFamily || 'mincho') + (st.doc.safeGuide ? ' safe-guide' : '');
+paper.style.width = spec.w + 'px';
+paper.style.minHeight = spec.h + 'px';
+paper.style.padding = mSpec.pad;
+paper.style.fontSize = (Number(st.doc.fontSize) || 12) + 'pt';
+paper.style.lineHeight = String(Number(st.doc.lineHeight) || 1.5);
+paper.innerHTML = buildPaperInnerHtml(st.doc, st.aiMiniPvMode, false);
+requestAnimationFrame(() => {
+fitAiMiniPreviewScale();
+const fit = measureCurrentPrintFit();
+if ($('aiMiniPvFit') && fit) {
+$('aiMiniPvFit').textContent = fit.usagePercent + '%' + (fit.status === 'over' ? ('（約' + fit.overMm + 'mm超過）') : '');
+$('aiMiniPvFit').style.background = fit.status === 'over' ? '#fee2e2' : (fit.status === 'warn' ? '#fef9c3' : '#dcfce7');
+$('aiMiniPvFit').style.color = fit.status === 'over' ? '#991b1b' : (fit.status === 'warn' ? '#854d0e' : '#166534');
+}
+});
 }
 function autoFitPrintSize() {
 const el = $('paper'), doc = st.doc;
@@ -1013,6 +1168,9 @@ if ($('hdrUnsavedBadge')) $('hdrUnsavedBadge').classList.toggle('hidden', isSave
 if ($('libEditingTitle')) $('libEditingTitle').textContent = fullTitle;
 if ($('libEditingMeta')) $('libEditingMeta').textContent = paperLbl;
 if ($('libUnsavedBadge')) $('libUnsavedBadge').classList.toggle('hidden', isSaved);
+if ($('aiEditingTitle')) $('aiEditingTitle').textContent = fullTitle;
+if ($('aiEditingMeta')) $('aiEditingMeta').textContent = paperLbl;
+if ($('aiUnsavedBadge')) $('aiUnsavedBadge').classList.toggle('hidden', isSaved);
 }
 function updateAccSummaries() {
 if (!st.doc) return;
@@ -1053,7 +1211,7 @@ if ($('setShowDivider')) $('setShowDivider').checked = Boolean(st.doc.showDivide
 if ($('setSafeGuide')) $('setSafeGuide').checked = Boolean(st.doc.safeGuide);
 }
 function updateAiSettingsUi() {
-const m = AI_MODELS[st.aiSettings.model] || AI_MODELS['gemini-2.5-flash'];
+const m = AI_MODELS[st.aiSettings.model] || AI_MODELS['gemini-3-flash-preview'];
 const isApiReady = Boolean(st.aiSettings.apiKey);
 if ($('aiModelBadgeText')) $('aiModelBadgeText').textContent = m.label;
 const dot = document.querySelector('#btnAiModelBadge .ai-model-dot');
@@ -1061,19 +1219,30 @@ if (dot) { dot.classList.toggle('connected', isApiReady); dot.classList.toggle('
 if ($('aiModelSelect')) $('aiModelSelect').value = st.aiSettings.model;
 if ($('aiApiKey')) $('aiApiKey').value = st.aiSettings.apiKey || '';
 if ($('aiCustomInstruction')) $('aiCustomInstruction').value = st.aiSettings.customInstruction || '';
+updateAiModeUi();
+}
+function updateAiModeUi() {
+const hint = $('aiTargetHint');
+if (hint) {
+const sel = getSelectedBlock();
+hint.textContent = sel ? ('選択中：' + ((sel.title || '').trim() || TYPE_LABELS[sel.type] || 'ブロック')) : '既存編集・追加を自動判別';
+}
+if ($('chkAiAutoApply')) $('chkAiAutoApply').checked = Boolean(st.aiAutoApply);
 }
 function renderAll() {
 document.documentElement.style.setProperty('--preview-h', st.previewH || '44vh');
 document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === st.nav));
 document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === st.mode));
 document.querySelectorAll('[data-pvh]').forEach(b => b.classList.toggle('active', b.dataset.pvh === st.previewH));
-const isWs = (st.nav === 'edit' || st.nav === 'full');
+const isWs = (st.nav === 'edit');
 $('workspace')?.classList.toggle('hidden', !isWs);
-$('workspace')?.classList.toggle('mode-full', st.nav === 'full');
+$('workspace')?.classList.remove('mode-full');
+$('viewAi')?.classList.toggle('hidden', st.nav !== 'ai');
 $('viewLibrary')?.classList.toggle('hidden', st.nav !== 'library');
 $('viewExport')?.classList.toggle('hidden', st.nav !== 'export');
 updateDocNameBars(); updateAiSettingsUi(); syncBasicSettingsForm(); applyFoldState();
 if (isWs) { renderBlockList(); renderBlockEditor(); renderMainPaper(); }
+else if (st.nav === 'ai') { renderAiChat(); renderAiMiniPreview(); }
 else if (st.nav === 'library') renderLibrary();
 }
 /* ===== Block List & Editor ===== */
@@ -1107,6 +1276,7 @@ function renderBlockEditor() {
 const mount = $('blockEditorContainer');
 if (!mount) return;
 const b = getSelectedBlock();
+updateAiModeUi();
 if (!b) { mount.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">ブロックを選択してください。</div>'; updateAccSummaries(); return; }
 const showBody = !['exercise', 'table', 'rule', 'figure', 'space'].includes(b.type);
 const showSub = b.type === 'exercise', showRule = b.type === 'rule', showTable = b.type === 'table';
@@ -1119,7 +1289,14 @@ mount.innerHTML = '<div class="grid-3">'
 + (showSub ? '<div class="field"><label for="edSubLayout">小問レイアウト</label><select id="edSubLayout" class="ctrl"><option value="horizontal"' + (b.subLayout !== 'vertical' ? ' selected' : '') + '>2列横並び</option><option value="vertical"' + (b.subLayout === 'vertical' ? ' selected' : '') + '>縦並び</option></select></div><div class="grid-2"><div class="field"><label for="edSub1">小問 (1)</label><textarea id="edSub1" class="ctrl" style="min-height:54px;">' + esc(b.sub1) + '</textarea></div><div class="field"><label for="edSub2">小問 (2)</label><textarea id="edSub2" class="ctrl" style="min-height:54px;">' + esc(b.sub2) + '</textarea></div></div>' : '')
 + (showRule ? '<div class="grid-3"><div class="field"><label for="edRuleStyle">罫線種別</label><select id="edRuleStyle" class="ctrl"><option value="hr_solid"' + (b.ruleStyle === 'hr_solid' ? ' selected' : '') + '>実線</option><option value="hr_dashed"' + (b.ruleStyle === 'hr_dashed' ? ' selected' : '') + '>破線</option><option value="note_lines"' + (b.ruleStyle === 'note_lines' ? ' selected' : '') + '>書き込み罫線</option><option value="note_grid"' + (b.ruleStyle === 'note_grid' ? ' selected' : '') + '>方眼エリア</option></select></div><div class="field"><label for="edRuleRows">行数</label><input type="number" id="edRuleRows" class="ctrl" min="1" max="20" value="' + esc(b.ruleRows) + '"></div><div class="field"><label for="edRuleHeight">高さ(px)</label><input type="number" id="edRuleHeight" class="ctrl" min="16" max="240" step="4" value="' + esc(b.ruleHeight) + '"></div></div>' : '')
 + (showTable ? '<div class="field"><label for="edTableText">表データ（カンマ区切り・改行で行）</label><textarea id="edTableText" class="ctrl">' + esc(b.tableText) + '</textarea></div>' : '')
-+ '<div class="grid-2"><div class="field"><label for="edSpaceMm">解答スペース (mm)</label><input type="number" id="edSpaceMm" class="ctrl" min="0" max="150" step="2" value="' + esc(b.spaceMm) + '"></div><div class="field" style="justify-content:flex-end;"><label style="display:flex;align-items:center;gap:6px;padding-bottom:6px;"><input type="checkbox" id="edCalcFrame"' + (b.calcFrame ? ' checked' : '') + '> 計算枠（破線）</label></div></div>';
++ '<div class="field"><label for="edAnswerNote">教員用解答・解説（赤字表示）</label>' + buildMathPaletteHtml('edAnswerNote') + '<textarea id="edAnswerNote" class="ctrl" style="min-height:54px;" placeholder="教員用モードで赤字表示されます">' + esc(b.answerNote) + '</textarea></div>'
++ '<div class="grid-3">'
++ '<div class="field"><label for="edFig">内蔵図形</label><select id="edFig" class="ctrl">' + FIG_OPTIONS.map(o => '<option value="' + o.value + '"' + ((b.fig || 'none') === o.value ? ' selected' : '') + '>' + o.label + '</option>').join('') + '</select></div>'
++ '<div class="field"><label for="edFigAlign">図形の配置</label><select id="edFigAlign" class="ctrl"><option value="right"' + ((b.figAlign || 'right') === 'right' ? ' selected' : '') + '>右寄せ</option><option value="center"' + (b.figAlign === 'center' ? ' selected' : '') + '>中央</option><option value="left"' + (b.figAlign === 'left' ? ' selected' : '') + '>左寄せ</option></select></div>'
++ '<div class="field"><label for="edFigSize">図形サイズ (%)</label><input type="number" id="edFigSize" class="ctrl" min="50" max="180" step="10" value="' + esc(b.figSize || 100) + '"></div>'
++ '</div>'
++ ((b.fig && b.fig !== 'none') ? '<div class="field"><label for="edFigCaption">図形のキャプション（任意）</label><input type="text" id="edFigCaption" class="ctrl" value="' + esc(b.figCaption || '') + '" placeholder="例：グラフ記入枠"></div>' : '')
++ '<div class="grid-3"><div class="field"><label for="edSpaceMm">解答スペース (mm)</label><input type="number" id="edSpaceMm" class="ctrl" min="0" max="150" step="2" value="' + esc(b.spaceMm) + '"></div><div class="field"><label for="edBoxMinHeightMm">囲み枠の最小高さ (mm)</label><input type="number" id="edBoxMinHeightMm" class="ctrl" min="0" max="150" step="2" value="' + esc(b.boxMinHeightMm || 0) + '"></div><div class="field" style="justify-content:flex-end;"><label style="display:flex;align-items:center;gap:6px;padding-bottom:6px;"><input type="checkbox" id="edCalcFrame"' + (b.calcFrame ? ' checked' : '') + '> 計算枠（破線）</label></div></div>';
 bindBlockEditorFields(); updateEditorLivePreviews(); updateAccSummaries();
 }
 function bindBlockEditorFields() {
@@ -1146,7 +1323,9 @@ bindF('edCol', 'col', false, false); bindF('edType', 'type', false, true); bindF
 bindF('edTitle', 'title', false, false); bindF('edBody', 'body', false, false); bindF('edSubLayout', 'subLayout', false, false);
 bindF('edSub1', 'sub1', false, false); bindF('edSub2', 'sub2', false, false); bindF('edRuleStyle', 'ruleStyle', false, false);
 bindF('edRuleRows', 'ruleRows', true, false); bindF('edRuleHeight', 'ruleHeight', true, false); bindF('edTableText', 'tableText', false, false);
-bindF('edSpaceMm', 'spaceMm', true, false); bindF('edCalcFrame', 'calcFrame', false, false);
+bindF('edAnswerNote', 'answerNote', false, false); bindF('edFig', 'fig', false, true); bindF('edFigAlign', 'figAlign', false, false);
+bindF('edFigSize', 'figSize', true, false); bindF('edFigCaption', 'figCaption', false, false);
+bindF('edSpaceMm', 'spaceMm', true, false); bindF('edBoxMinHeightMm', 'boxMinHeightMm', true, false); bindF('edCalcFrame', 'calcFrame', false, false);
 }
 function insertTextAtCursor(targetId, text) {
 const ta = $(targetId); if (!ta) return;
@@ -1161,23 +1340,327 @@ const listEl = $('aiAttachList'); if (!listEl) return;
 if (!st.aiAttachments || !st.aiAttachments.length) { listEl.innerHTML = ''; listEl.classList.add('hidden'); return; }
 listEl.classList.remove('hidden');
 listEl.innerHTML = st.aiAttachments.map(item => {
-const iconHtml = (item.kind === 'image' && item.dataUrl) ? '<img src="' + esc(item.dataUrl) + '" alt="' + esc(item.name) + '" class="ai-attach-thumb">' : '📎';
+const iconHtml = (item.kind === 'image' && item.dataUrl) ? '<img src="' + esc(item.dataUrl) + '" alt="' + esc(item.name) + '" class="ai-attach-thumb">' : (item.kind === 'pdf' ? '📄' : '📎');
 return '<div class="ai-attach-chip">' + iconHtml + '<span class="ai-attach-name">' + esc(item.name) + '</span><button type="button" class="ai-attach-rm" data-rm-ai-attach="' + esc(item.id) + '">✕</button></div>';
 }).join('');
 }
 function handleAiFiles(fileList) {
 const files = Array.from(fileList || []); if (!files.length) return;
-files.slice(0, 3).forEach((file, idx) => {
+files.slice(0, 4).forEach((file, idx) => {
 const id = 'att_' + Date.now() + '_' + idx;
 const isImg = file.type.startsWith('image/');
+const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 const r = new FileReader();
 r.onload = () => {
-st.aiAttachments.push({ id, name: file.name, kind: isImg ? 'image' : 'file', dataUrl: isImg ? r.result : '' });
+if (isImg || isPdf) {
+const dataUrl = String(r.result || '');
+const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+st.aiAttachments.push({
+id,
+name: file.name,
+kind: isImg ? 'image' : 'pdf',
+mimeType: file.type || (isPdf ? 'application/pdf' : 'image/png'),
+dataUrl: isImg ? dataUrl : '',
+base64
+});
+} else {
+st.aiAttachments.push({
+id,
+name: file.name,
+kind: 'text',
+textContent: String(r.result || '').slice(0, 15000)
+});
+}
 renderAiAttachments();
 showToast('添付を追加しました');
 };
-if (isImg) r.readAsDataURL(file); else r.readAsText(file);
+if (isImg || isPdf) r.readAsDataURL(file); else r.readAsText(file);
 });
+}
+function buildPrisapoSystemPrompt() {
+const baseRules = [
+'あなたは中高数学の授業プリント作成アプリ「プリサポ VER. 2」専用のAI編集パートナーです。',
+'先生の指示をよく読み、現在のプリントを直接編集するか、新しく追加・作成するか、質問に答えるかを自動判別し、必ず純粋なJSONオブジェクト1つのみを出力してください（マークダウン記法やJSON以外のテキストは禁止）。',
+'【最重要ルール：既存ブロックの編集を優先】',
+'- 既存のブロックに対する修正・枠のサイズ変更・文言変更・数値変更・解説追加・余白調整などの指示では、絶対に新しいブロックを追加せず、必ず action: "update_blocks" を使い、対象ブロックの既存 id をそのまま指定して更新してください。',
+'- 「枠を大きくして」「囲み枠を広げて」などの指示には、対象ブロックの boxMinHeightMm（数値・mm単位。例：40〜65。標準は0）を設定・増加させ、必要に応じて body の改行も調整してください。',
+'- 「A3に収まるようにして」「はみ出しを直して」などの指示には、提供された【現在の紙面収まり状況（printFit）】を参考に、各ブロックの spaceMm をバランスよく調整して update_blocks で更新してください。',
+'- 問題の追加を明確に指示されたときのみ action: "add_blocks" を使ってください。',
+'- 削除を指示されたときは action: "delete_blocks" と deleteIds を使ってください。',
+'- 写真や単元名からA3横1枚を丸ごと新規作成する指示のときのみ action: "replace_doc" を使ってください。',
+'- 相談や質問だけでプリントを変更しないときは action: "reply_only" を使ってください。',
+'【返答（reply）の必須ルール】',
+'- すべての応答に必ず reply キーを含め、先生の指示に対する丁寧で簡潔な日本語の返答（どのブロックをどう変更したか、または回答）を書いてください。',
+'【出力JSONフォーマット】',
+'{"reply":"先生への返答","action":"update_blocks"|"add_blocks"|"delete_blocks"|"replace_doc"|"reply_only","updates":[{既存idを含む更新後ブロック}],"blocks":[追加ブロック],"deleteIds":["削除id"],"doc":{1枚新規作成時のdoc全体}}',
+'【重要公式枠（type: "box", boxStyle: "double"）の絶対ルール】',
+'- 公式を書かせる枠は基本「白紙」にすること（a^2 = や cos A = などの左辺や、穴埋め下線 [[...]] は一切入れない）。',
+'- body は "\\n\\n\\n" など空欄にし、boxMinHeightMm（目安40〜60）で手書きスペースを確保し、公式の正解は必ず answerNote に記載すること。',
+'【プリサポ専用の数式・装飾記法（LaTeXの $, \\frac, \\sqrt は絶対禁止）】',
+'- 分数: 分数(分子, 分母)  例: 分数(b^2 + c^2 - a^2, 2bc)',
+'- ルート: √3, 2√2, √(a^2 + b^2)',
+'- 累乗: a^2, x^(n+1) （直後に + - が続くときは必ず半角スペース）',
+'- 三角比・図形: sin A, cos 120°, tan θ, △ABC, ∠A',
+'- 穴埋め（文章中の語句穴埋め等が必要な場合のみ使用・公式枠では使わない）: [[解答]]',
+'- 太字: **強調** / 改行は \\n',
+'【ブロック仕様と絶対制約】',
+'- col: "left" | "right" / type: "heading"|"example"|"practice"|"exercise"|"box"|"explain"|"figure"|"rule"|"table"|"space"',
+'- boxStyle: "none"|"single"|"double"|"dashed"|"rounded_gray"（重要公式枠は double）',
+'- boxMinHeightMm: 囲み枠の最小高さ(mm・数値。通常0、白紙の公式枠では40〜60程度)',
+'- fig: "none"|"triangle_abc"|"right_triangle"|"unit_circle"|"circle_center"|"coord_plane"|"parabola"|"number_line" のみ使用可',
+'- exercise の body は非表示。共通指示文は title に続け、sub1・sub2 に "(1)" "(2)" を付けない。',
+'- title に数式記法（^, 分数, [[]], **）を入れない。',
+'- answerNote には教員用赤字解説（公式枠は公式の正解、問題は途中式と最終解答）を必ず検算して記載する。'
+];
+if (st.aiSettings.customInstruction && st.aiSettings.customInstruction.trim()) {
+baseRules.push('【先生からのカスタム指示】\n' + st.aiSettings.customInstruction.trim());
+}
+return baseRules.join('\n');
+}
+function renderAiChat() {
+const feed = $('aiChatFeed');
+if (!feed) return;
+if (!st.aiMessages.length) {
+feed.innerHTML = '';
+return;
+}
+feed.innerHTML = st.aiMessages.map(m => {
+if (m.role === 'user') {
+const attHtml = m.attachmentsSummary ? '<div style="font-size:10.5px;opacity:0.85;">📎 ' + esc(m.attachmentsSummary) + '</div>' : '';
+return '<div class="ai-msg user"><div>' + esc(m.text) + '</div>' + attHtml + '</div>';
+}
+let changeHtml = '';
+if (m.payload && m.payload.action && m.payload.action !== 'reply_only') {
+const cls = m.applied ? 'ai-msg-change-box applied' : 'ai-msg-change-box';
+const statusLbl = m.applied ? '✅ プリントに反映済み（編集タブで確認・↶戻るで取消可）' : '反映待ちの変更案';
+const btnHtml = m.applied
+? '<div class="flex-row"><button type="button" class="btn btn-primary btn-xs" data-nav="edit">編集画面で確認</button></div>'
+: '<div class="flex-row"><button type="button" class="btn btn-green btn-xs" data-apply-aimsg="' + esc(m.id) + '">プリントに反映する</button></div>';
+changeHtml = '<div class="' + cls + '"><div style="font-weight:800;">' + esc(statusLbl) + '</div>'
++ (m.summary ? '<div>' + esc(m.summary) + '</div>' : '')
++ btnHtml + '</div>';
+}
+return '<div class="ai-msg ai"><div>' + esc(m.text) + '</div>' + changeHtml + '</div>';
+}).join('');
+feed.scrollTop = feed.scrollHeight;
+}
+function summarizeAiAction(payload) {
+if (!payload || !payload.action || payload.action === 'reply_only') return '';
+if (payload.action === 'update_blocks' && Array.isArray(payload.updates)) {
+return '既存ブロックの更新（' + payload.updates.length + '件）：' + payload.updates.map(u => {
+const orig = st.doc && st.doc.blocks.find(b => b.id === u.id);
+const nm = (u.title || (orig && orig.title) || TYPE_LABELS[u.type] || 'ブロック');
+return '「' + nm + '」' + (Number(u.boxMinHeightMm) > 0 ? '（枠高さ:' + u.boxMinHeightMm + 'mm）' : '');
+}).join('、');
+}
+if (payload.action === 'add_blocks' && Array.isArray(payload.blocks)) {
+return '新規ブロック追加（' + payload.blocks.length + '件）：' + payload.blocks.map(b => '「' + ((b.title || '').trim() || TYPE_LABELS[b.type] || 'ブロック') + '」').join('、');
+}
+if (payload.action === 'delete_blocks' && Array.isArray(payload.deleteIds)) {
+return 'ブロック削除（' + payload.deleteIds.length + '件）';
+}
+if (payload.action === 'replace_doc' && payload.doc) {
+return '1枚新規作成：' + (payload.doc.subject ? payload.doc.subject + '　' : '') + (payload.doc.title || '新規プリント') + '（' + (Array.isArray(payload.doc.blocks) ? payload.doc.blocks.length : 0) + 'ブロック）';
+}
+return '';
+}
+function applyAiActionPayload(payload, silentToast) {
+if (!payload || !payload.action || payload.action === 'reply_only') return false;
+if (payload.action === 'update_blocks' && Array.isArray(payload.updates) && payload.updates.length) {
+pushUndo();
+let updatedCount = 0;
+let lastUpdatedId = null;
+payload.updates.forEach(u => {
+if (!u || typeof u !== 'object') return;
+let idx = st.doc.blocks.findIndex(b => b.id === u.id);
+if (idx < 0 && u.title) {
+idx = st.doc.blocks.findIndex(b => (b.title || '').trim() === String(u.title).trim());
+}
+if (idx >= 0) {
+const merged = Object.assign({}, st.doc.blocks[idx], u, { id: st.doc.blocks[idx].id });
+st.doc.blocks[idx] = normalizeDoc({ blocks: [merged] }).blocks[0];
+st.doc.blocks[idx].id = merged.id;
+lastUpdatedId = merged.id;
+updatedCount++;
+}
+});
+if (updatedCount > 0) {
+if (lastUpdatedId) st.selectedBlockId = lastUpdatedId;
+saveCur(); renderBlockList(); renderBlockEditor(); renderMainPaper(); renderAiMiniPreview();
+if (!silentToast) showToast(updatedCount + '件の既存ブロックを更新しました');
+return true;
+}
+return false;
+}
+if (payload.action === 'add_blocks' && Array.isArray(payload.blocks) && payload.blocks.length) {
+pushUndo();
+const normalizedBlocks = normalizeDoc({ blocks: payload.blocks }).blocks.map((b, i) => {
+b.id = 'blk_' + Date.now() + '_' + i;
+return b;
+});
+st.doc.blocks = st.doc.blocks.concat(normalizedBlocks);
+st.selectedBlockId = normalizedBlocks[0] ? normalizedBlocks[0].id : st.selectedBlockId;
+saveCur(); renderBlockList(); renderBlockEditor(); renderMainPaper(); renderAiMiniPreview();
+if (!silentToast) showToast(normalizedBlocks.length + '件のブロックを追加しました');
+return true;
+}
+if (payload.action === 'delete_blocks' && Array.isArray(payload.deleteIds) && payload.deleteIds.length) {
+const delSet = new Set(payload.deleteIds);
+const remain = st.doc.blocks.filter(b => !delSet.has(b.id));
+if (!remain.length) { showToast('すべてのブロックは削除できません'); return false; }
+pushUndo();
+st.doc.blocks = remain;
+if (!st.doc.blocks.some(b => b.id === st.selectedBlockId)) st.selectedBlockId = st.doc.blocks[0].id;
+saveCur(); renderBlockList(); renderBlockEditor(); renderMainPaper(); renderAiMiniPreview();
+if (!silentToast) showToast('ブロックを削除しました');
+return true;
+}
+if (payload.action === 'replace_doc' && payload.doc) {
+const nextDoc = normalizeDoc(payload.doc);
+nextDoc.id = 'my_' + Date.now(); nextDoc.updatedAt = Date.now(); nextDoc.isTemplate = false;
+st.lib.unshift(clone(nextDoc)); saveLib();
+st.doc = nextDoc; st.selectedBlockId = st.doc.blocks[0] ? st.doc.blocks[0].id : null;
+resetUndoHistory(); saveCur(); updateDocNameBars(); renderBlockList(); renderBlockEditor(); renderMainPaper(); renderAiMiniPreview();
+if (!silentToast) showToast('新規プリントを作成しました');
+return true;
+}
+return false;
+}
+async function fetchGeminiWithBackoff(url, payload) {
+const delays = [1000, 2000, 4000];
+for (let attempt = 0; attempt <= delays.length; attempt++) {
+const res = await fetch(url, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(payload)
+});
+if (res.ok) return await res.json();
+if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+await new Promise(r => setTimeout(r, delays[attempt]));
+continue;
+}
+let errMsg = 'HTTP ' + res.status;
+try { const j = await res.json(); if (j && j.error && j.error.message) errMsg = j.error.message; } catch (e) {}
+throw new Error(errMsg);
+}
+}
+function parseAiStructuredResponse(rawText) {
+let s = String(rawText || '').trim();
+s = s.replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}\s*$/, '').trim();
+const obj = JSON.parse(s);
+if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+if (obj.action || obj.reply) {
+return {
+reply: String(obj.reply || 'ご指示の内容を処理しました。'),
+action: obj.action || 'reply_only',
+updates: Array.isArray(obj.updates) ? obj.updates : [],
+blocks: Array.isArray(obj.blocks) ? obj.blocks : [],
+deleteIds: Array.isArray(obj.deleteIds) ? obj.deleteIds : [],
+doc: obj.doc && typeof obj.doc === 'object' ? obj.doc : null
+};
+}
+if (Array.isArray(obj.blocks)) {
+return { reply: 'プリントを作成しました。', action: 'replace_doc', doc: obj };
+}
+if (obj.id && st.doc && st.doc.blocks.some(b => b.id === obj.id)) {
+return { reply: '該当ブロックを更新しました。', action: 'update_blocks', updates: [obj] };
+}
+if (obj.type || obj.title || obj.body) {
+return { reply: 'ブロックを追加しました。', action: 'add_blocks', blocks: [obj] };
+}
+}
+if (Array.isArray(obj)) {
+return { reply: 'ブロックを追加しました。', action: 'add_blocks', blocks: obj };
+}
+throw new Error('AIの応答JSONを解釈できませんでした');
+}
+async function runInlineAi() {
+if (st.aiBusy) return;
+const prompt = ($('aiPrompt')?.value || '').trim();
+if (!prompt && !st.aiAttachments.length) { showToast('指示を入力するか画像・PDFを添付してください'); return; }
+const apiKey = (st.aiSettings.apiKey || '').trim();
+const model = apiKey ? (st.aiSettings.model || 'gemini-3-flash-preview') : 'gemini-3-flash-preview';
+const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+const attNames = st.aiAttachments.map(a => a.name).join(', ');
+const userMsg = { id: 'msg_' + Date.now(), role: 'user', text: prompt || '添付資料をもとに処理してください', attachmentsSummary: attNames };
+st.aiMessages.push(userMsg);
+if ($('aiPrompt')) $('aiPrompt').value = '';
+renderAiChat();
+const recentHistory = st.aiMessages.slice(-7, -1).map(m => (m.role === 'user' ? '先生: ' : 'AI: ') + m.text).join('\n');
+const fitInfo = measureCurrentPrintFit();
+const parts = [];
+let ctxText = '【現在のプリント全体データ（既存ブロック編集時は必ずこの id を指定すること）】\n'
++ JSON.stringify({
+subject: st.doc?.subject, title: st.doc?.title, subtitle: st.doc?.subtitle,
+paper: st.doc?.paper, cols: st.doc?.cols, selectedBlockId: st.selectedBlockId,
+printFit: fitInfo,
+blocks: st.doc?.blocks || []
+}, null, 2);
+if (recentHistory) ctxText += '\n\n【直近の会話履歴】\n' + recentHistory;
+ctxText += '\n\n【今回の先生の指示】\n' + userMsg.text;
+st.aiAttachments.forEach(att => {
+if (att.kind === 'text' && att.textContent) {
+ctxText += '\n\n【添付テキスト: ' + att.name + '】\n' + att.textContent;
+}
+});
+parts.push({ text: ctxText });
+st.aiAttachments.forEach(att => {
+if ((att.kind === 'image' || att.kind === 'pdf') && att.base64) {
+parts.push({ inlineData: { mimeType: att.mimeType, data: att.base64 } });
+}
+});
+const payload = {
+contents: [{ role: 'user', parts }],
+systemInstruction: { parts: [{ text: buildPrisapoSystemPrompt() }] },
+generationConfig: { responseMimeType: 'application/json' }
+};
+const btn = $('btnRunAi');
+const origLabel = btn ? btn.textContent : '✨ AIに送信';
+st.aiBusy = true;
+if (btn) { btn.disabled = true; btn.textContent = '送信中...'; }
+try {
+const data = await fetchGeminiWithBackoff(apiUrl, payload);
+const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+if (!rawText) throw new Error('AIから空の応答が返りました');
+const parsed = parseAiStructuredResponse(rawText);
+const summary = summarizeAiAction(parsed);
+let applied = false;
+if (st.aiAutoApply && parsed.action !== 'reply_only') {
+applied = applyAiActionPayload(parsed, false);
+}
+st.aiMessages.push({
+id: 'msg_' + (Date.now() + 1),
+role: 'ai',
+text: parsed.reply,
+payload: parsed,
+summary,
+applied
+});
+st.aiAttachments = [];
+renderAiAttachments();
+renderAiChat();
+if (parsed.action === 'reply_only') showToast('AIから返答が届きました');
+else if (!applied) showToast('変更案を作成しました（反映ボタンで適用）');
+} catch (err) {
+const msg = String(err && err.message ? err.message : err);
+st.aiMessages.push({
+id: 'msg_' + (Date.now() + 1),
+role: 'ai',
+text: (!apiKey && /400|401|403|API key/i.test(msg))
+? 'AI設定でGemini APIキーを入力すると利用できます。右上のモデルバッジから設定してください。'
+: ('エラーが発生しました：' + msg)
+});
+renderAiChat();
+if (!apiKey && /400|401|403|API key/i.test(msg)) {
+showToast('AI設定でGemini APIキーを入力してください');
+$('aiSettingsModal')?.classList.remove('hidden');
+} else {
+showToast('AI生成エラーが発生しました');
+}
+} finally {
+st.aiBusy = false;
+if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+}
 }
 /* ===== Library & Batch Print / PDF ===== */
 function updateLibBatchBar() {
@@ -1237,18 +1720,23 @@ function printDocsBatch(docs, mode, opts) {
 const mount = $('batchPrintMount'); if (!mount || !docs.length) return;
 const outMode = mode || 'student';
 const isPdf = Boolean(opts && opts.isPdf);
+const modesPerDoc = outMode === 'both' ? ['student', 'teacher'] : [outMode];
+const pages = [];
+docs.forEach(doc => {
+modesPerDoc.forEach(m => pages.push({ doc, mode: m }));
+});
 const firstSpec = PAPERS[docs[0].paper] || PAPERS.A3_L;
 if ($('dynamicPrintPageStyle')) $('dynamicPrintPageStyle').textContent = '@page { size: ' + firstSpec.css + '; margin: 0; }';
-mount.innerHTML = docs.map(doc => {
-const spec = PAPERS[doc.paper] || PAPERS.A3_L, mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
+mount.innerHTML = pages.map(item => {
+const doc = item.doc, spec = PAPERS[doc.paper] || PAPERS.A3_L, mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
 return '<div class="batch-print-page" style="page-break-after:always;break-after:page;">'
 + '<div class="paper-sheet font-' + (doc.fontFamily || 'mincho') + '" style="--paper-h-mm:' + spec.hMm + 'mm;width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(doc.fontSize) || 12) + 'pt;line-height:' + (Number(doc.lineHeight) || 1.5) + ';">'
-+ buildPaperInnerHtml(doc, outMode, false)
++ buildPaperInnerHtml(doc, item.mode, false)
 + '</div></div>';
 }).join('');
 // PDF保存時のファイル名を自動設定
 const origTitle = document.title;
-const modeLbl = outMode === 'teacher' ? '教員用' : '生徒用';
+const modeLbl = outMode === 'both' ? '生徒用＋教員用' : (outMode === 'teacher' ? '教員用' : '生徒用');
 if (docs.length === 1) {
 const d0 = docs[0];
 const baseName = ((d0.subject ? d0.subject + '_' : '') + ((d0.title || '').trim() || '無題')).replace(/[\\/:*?"<>|]/g, '_');
@@ -1284,6 +1772,11 @@ if (typeof window.html2canvas !== 'function' || !jsPDFCtor) {
 printDocsBatch(docs, outMode, { isPdf: true });
 return;
 }
+const modesPerDoc = outMode === 'both' ? ['student', 'teacher'] : [outMode];
+const pages = [];
+docs.forEach(doc => {
+modesPerDoc.forEach(m => pages.push({ doc, mode: m }));
+});
 const origBtnText = triggerBtn ? triggerBtn.textContent : '';
 if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'PDF作成中...'; }
 const stage = document.createElement('div');
@@ -1291,13 +1784,14 @@ stage.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;pointer-eve
 document.body.appendChild(stage);
 try {
 let pdf = null;
-for (let i = 0; i < docs.length; i++) {
-const doc = docs[i];
+for (let i = 0; i < pages.length; i++) {
+const doc = pages[i].doc;
+const pageMode = pages[i].mode;
 const spec = PAPERS[doc.paper] || PAPERS.A3_L;
 const mSpec = MARGINS[doc.marginPreset] || MARGINS.normal;
-showToast('PDFを作成中... (' + (i + 1) + '/' + docs.length + ')');
+showToast('PDFを作成中... (' + (i + 1) + '/' + pages.length + ')');
 stage.innerHTML = '<div class="paper-sheet font-' + (doc.fontFamily || 'mincho') + '" style="width:' + spec.w + 'px;min-height:' + spec.h + 'px;padding:' + mSpec.pad + ';font-size:' + (Number(doc.fontSize) || 12) + 'pt;line-height:' + (Number(doc.lineHeight) || 1.5) + ';box-shadow:none;">'
-+ buildPaperInnerHtml(doc, outMode, false)
++ buildPaperInnerHtml(doc, pageMode, false)
 + '</div>';
 const sheetEl = stage.firstElementChild;
 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -1322,7 +1816,7 @@ const drawW = ratioH > spec.hMm ? (spec.hMm / ratioH) * spec.wMm : spec.wMm;
 const offsetX = (spec.wMm - drawW) / 2;
 pdf.addImage(imgData, 'PNG', offsetX, 0, drawW, drawH, undefined, 'FAST');
 }
-const modeLbl = outMode === 'teacher' ? '教員用' : '生徒用';
+const modeLbl = outMode === 'both' ? '生徒用＋教員用' : (outMode === 'teacher' ? '教員用' : '生徒用');
 let fileName = '';
 if (docs.length === 1) {
 const d0 = docs[0];
@@ -1500,11 +1994,23 @@ const accBtn = e.target.closest('[data-acc-toggle]');
 if (accBtn) { const k = accBtn.dataset.accToggle; if (Object.prototype.hasOwnProperty.call(foldState, k)) { foldState[k] = !foldState[k]; applyFoldState(); } return; }
 const paperBlk = e.target.closest('#paper [data-bid]');
 if (paperBlk) { st.selectedBlockId = paperBlk.dataset.bid; foldState.blockEditor = true; applyFoldState(); renderBlockList(); renderBlockEditor(); renderMainPaper(); return; }
-const t = e.target.closest('[data-nav], [data-mode], [data-pvh], [data-libtab], [data-libsubj], [data-libprintmode], [data-libsort], [data-pindoc], [data-pvdoc], [data-lpvmode], [data-opendoc], [data-printdoc], [data-backedit], [data-dupdoc], [data-deldoc], [data-deltpl], [data-addblk], [data-ins]');
+const applyMsgBtn = e.target.closest('[data-apply-aimsg]');
+if (applyMsgBtn) {
+const m = st.aiMessages.find(x => x.id === applyMsgBtn.dataset.applyAimsg);
+if (m && m.payload && !m.applied) {
+if (applyAiActionPayload(m.payload, false)) {
+m.applied = true;
+renderAiChat();
+}
+}
+return;
+}
+const t = e.target.closest('[data-nav], [data-mode], [data-pvh], [data-aiminipvmode], [data-libtab], [data-libsubj], [data-libprintmode], [data-libsort], [data-pindoc], [data-pvdoc], [data-lpvmode], [data-opendoc], [data-printdoc], [data-backedit], [data-dupdoc], [data-deldoc], [data-deltpl], [data-addblk], [data-ins]');
 if (!t) return;
 if (t.dataset.nav) { st.nav = t.dataset.nav; st.zoomOverride = null; renderAll(); return; }
 if (t.dataset.mode) { st.mode = t.dataset.mode; renderAll(); return; }
 if (t.dataset.pvh) { st.previewH = t.dataset.pvh; st.zoomOverride = null; renderAll(); return; }
+if (t.dataset.aiminipvmode) { st.aiMiniPvMode = t.dataset.aiminipvmode; renderAiMiniPreview(); return; }
 if (t.dataset.libtab) { st.libTab = t.dataset.libtab; renderLibrary(); return; }
 if (t.dataset.libsubj) { st.libSubject = t.dataset.libsubj; renderLibrary(); return; }
 if (t.dataset.libprintmode) { st.libPrintMode = t.dataset.libprintmode; renderLibrary(); return; }
@@ -1535,7 +2041,9 @@ if (t.dataset.deldoc) {
 const s = st.lib.find(d => d.id === t.dataset.deldoc);
 if (s) {
 requestQuickConfirm(t, '本当に削除', () => {
-st.lib = st.lib.filter(d => d.id !== s.id); saveLib(); renderLibrary(); showToast('削除しました');
+st.lib = st.lib.filter(d => d.id !== s.id);
+saveLib();
+renderLibrary(); showToast('削除しました');
 });
 }
 return;
@@ -1610,30 +2118,18 @@ st.aiSettings = normalizeAiSettings({ model: $('aiModelSelect')?.value, apiKey: 
 saveAiSettings(); updateAiSettingsUi(); $('aiSettingsModal')?.classList.add('hidden'); showToast('AI設定を保存しました');
 });
 // AI指示ボタン & ファイル添付
-$('btnRunAi')?.addEventListener('click', () => {
-const prompt = ($('aiPrompt')?.value || '').trim();
-if (!prompt && !st.aiAttachments.length) { showToast('指示を入力してください'); return; }
-if (!st.aiSettings.apiKey) {
-showToast('AI設定でGemini APIキーを入力してください');
-$('aiSettingsModal')?.classList.remove('hidden');
-return;
-}
-showToast('API連携は準備中です（チャット連携のJSON取込をご利用ください）');
-});
-$('btnApplyAi')?.addEventListener('click', () => {
-if (!st.aiLastBlock) return;
-pushUndo(); const nb = clone(st.aiLastBlock); nb.id = 'blk_' + Date.now();
-st.doc.blocks.push(nb); st.selectedBlockId = nb.id; st.aiLastBlock = null;
-saveCur(); renderBlockList(); renderBlockEditor(); renderMainPaper();
-$('aiResultWrap')?.classList.add('hidden'); showToast('反映しました');
-});
-$('btnClearAi')?.addEventListener('click', () => $('aiResultWrap')?.classList.add('hidden'));
+$('btnRunAi')?.addEventListener('click', runInlineAi);
+$('btnAiMiniPvToggle')?.addEventListener('click', () => { st.aiMiniPvOpen = !st.aiMiniPvOpen; renderAiMiniPreview(); });
+$('btnAiBackToEdit')?.addEventListener('click', () => { st.nav = 'edit'; renderAll(); });
+$('btnClearAiChat')?.addEventListener('click', () => { st.aiMessages = []; renderAiChat(); showToast('会話履歴をクリアしました'); });
+$('chkAiAutoApply')?.addEventListener('change', e => { st.aiAutoApply = Boolean(e.target.checked); });
 $('btnAiAttach')?.addEventListener('click', () => $('aiFileInput')?.click());
 $('aiFileInput')?.addEventListener('change', e => { handleAiFiles(e.target.files); e.target.value = ''; });
 // Undo / Redo
 $('btnUndo')?.addEventListener('click', performUndo);
 $('btnRedo')?.addEventListener('click', performRedo);
 // チャット連携
+$('btnHeaderJsonPaste')?.addEventListener('click', () => { if ($('jpTextarea')) $('jpTextarea').value = ''; $('jsonPasteModal')?.classList.remove('hidden'); });
 $('btnOpenJsonPaste')?.addEventListener('click', () => { if ($('jpTextarea')) $('jpTextarea').value = ''; $('jsonPasteModal')?.classList.remove('hidden'); });
 $('jpCloseX')?.addEventListener('click', () => $('jsonPasteModal')?.classList.add('hidden'));
 $('btnJpCancel')?.addEventListener('click', () => $('jsonPasteModal')?.classList.add('hidden'));
@@ -1714,26 +2210,44 @@ window.print();
 });
 $('btnImportJson')?.addEventListener('click', () => $('importJsonFile')?.click());
 $('btnExportJson')?.addEventListener('click', () => {
-const payload = { app: 'prisapo', version: 'v2-slim', current: st.doc, library: st.lib, deletedTemplates: st.deletedTpls };
+const payload = { app: 'prisapo', version: 'v2-slim', current: st.doc, library: st.lib, deletedTemplates: st.deletedTpls, aiSettings: st.aiSettings };
 const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = 'prisapo_backup.json'; a.click();
-showToast('バックアップを書き出しました');
+showToast('JSONバックアップを書き出しました');
 });
 $('importJsonFile')?.addEventListener('change', e => {
-const f = e.target.files && e.target.files[0]; if (!f) return;
-const r = new FileReader();
-r.onload = () => {
+const file = e.target.files && e.target.files[0]; if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
 try {
-const p = JSON.parse(String(r.result || ''));
-if (p && Array.isArray(p.library)) {
-st.lib = p.library.map(d => normalizeDoc(d));
-if (p.current) st.doc = normalizeDoc(p.current);
-resetUndoHistory(); saveCur(); saveLib(); renderAll(); showToast('復元しました');
-} else showToast('ファイル形式が正しくありません');
-} catch (err) { showToast('読み込みに失敗しました'); }
+const data = JSON.parse(String(reader.result || ''));
+if (Array.isArray(data.library)) { st.lib = data.library.map(d => { const nd = normalizeDoc(d); nd.isTemplate = false; return nd; }); saveLib(); }
+if (data.current && typeof data.current === 'object') { st.doc = normalizeDoc(data.current); st.doc.isTemplate = false; st.selectedBlockId = st.doc.blocks[0] ? st.doc.blocks[0].id : null; saveCur(); }
+if (Array.isArray(data.deletedTemplates)) { st.deletedTpls = data.deletedTemplates; saveDeletedTpls(); }
+if (data.aiSettings && typeof data.aiSettings === 'object') { st.aiSettings = normalizeAiSettings(data.aiSettings); saveAiSettings(); }
+resetUndoHistory(); renderAll(); showToast('バックアップから復元しました');
+} catch (err) { showToast('JSONファイルの形式が正しくありません'); }
 };
-r.readAsText(f); e.target.value = '';
+reader.readAsText(file); e.target.value = '';
 });
-window.addEventListener('resize', () => { fitPaperScale(); fitLibPreviewScale(); });
+window.addEventListener('resize', () => { fitPaperScale(); fitLibPreviewScale(); fitAiMiniPreviewScale(); });
+// PC用ショートカットキー（Ctrl/Cmd + Z / Y / S）
+document.addEventListener('keydown', e => {
+if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+const key = String(e.key || '').toLowerCase();
+if (key === 's') {
+e.preventDefault();
+$('btnHeaderSave')?.click();
+return;
+}
+const tag = document.activeElement ? document.activeElement.tagName : '';
+const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable);
+if (isTyping) return;
+if (key === 'z' && !e.shiftKey) {
+if (st.undo.length) { e.preventDefault(); performUndo(); }
+} else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+if (st.redo.length) { e.preventDefault(); performRedo(); }
+}
+});
 }
 function init() {
 loadData();
